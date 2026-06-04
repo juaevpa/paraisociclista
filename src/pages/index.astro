@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import RouteCard from '@/components/RouteCard.astro';
 import PlaceCard from '@/components/PlaceCard.astro';
 import CategoryCard from '@/components/CategoryCard.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
 import { sanityClient, queries } from '@/lib/sanity';
 
 const homeData = await sanityClient.fetch(queries.homeContent);
@@ -159,6 +160,15 @@ const homeData = await sanityClient.fetch(queries.homeContent);
         </div>
       </div>
     </section>
+
+    <!-- PLANIFICA TU ESTANCIA (afiliación Stay22) -->
+    <Stay22Map
+      variant="editorial"
+      campaign="home"
+      title="Planifica tu estancia"
+      intro="¿Vienes a rodar por la Costera? Encuentra alojamiento en Xàtiva y la comarca: compara precios y disponibilidad de Booking, Airbnb y más en un único mapa."
+      height={540}
+    />
 
     <!-- EXPLORAR XATIVA -->
     <section>

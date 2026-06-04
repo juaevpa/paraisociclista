@@ -1,0 +1,83 @@
+---
+// Mapa de alojamiento de Stay22 (afiliación). Reutilizable en toda la web.
+// Dos variantes visuales:
+//   - "editorial": paleta stone + serif (home, listado de alojamiento).
+//   - "card": tarjeta blanca redondeada (rutas, restaurantes, lugares).
+// Siempre muestra una nota de afiliación clara debajo del mapa.
+import { stay22EmbedUrl } from '@/lib/stay22';
+
+interface Props {
+  lat?: number;
+  lng?: number;
+  address?: string;
+  campaign?: string;
+  title?: string;
+  intro?: string;
+  height?: number;
+  variant?: 'editorial' | 'card';
+}
+
+const {
+  lat,
+  lng,
+  address,
+  campaign,
+  title = 'Dónde dormir',
+  intro,
+  height = 500,
+  variant = 'card',
+} = Astro.props;
+
+const src = stay22EmbedUrl({ lat, lng, address, campaign });
+
+const disclosure =
+  'Mapa de afiliado de Stay22. Si reservas a través de él, Paraíso Ciclista puede recibir una pequeña comisión sin coste adicional para ti — nos ayuda a mantener el proyecto independiente.';
+const iframeTitle = `Mapa de alojamiento — ${title}`;
+---
+
+{variant === 'editorial' ? (
+  <section class="border-b border-stone-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+      <div class="mb-10 max-w-2xl">
+        <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">
+          Reserva · Stay22
+        </p>
+        <h2 class="font-serif text-4xl md:text-5xl font-light text-stone-900 leading-tight tracking-tight">
+          {title}
+        </h2>
+        {intro && <p class="mt-4 text-stone-600 leading-relaxed">{intro}</p>}
+      </div>
+      <div class="overflow-hidden border border-stone-200">
+        <iframe
+          src={src}
+          title={iframeTitle}
+          width="100%"
+          height={height}
+          loading="lazy"
+          style="border:0;display:block;"
+        ></iframe>
+      </div>
+      <p class="mt-4 text-xs text-stone-400 leading-relaxed max-w-2xl">{disclosure}</p>
+    </div>
+  </section>
+) : (
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100">
+      <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
+        🛏️ {title}
+      </h2>
+      {intro && <p class="mt-1 text-sm text-slate-500">{intro}</p>}
+    </div>
+    <iframe
+      src={src}
+      title={iframeTitle}
+      width="100%"
+      height={height}
+      loading="lazy"
+      style="border:0;display:block;"
+    ></iframe>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100">
+      <p class="text-xs text-slate-400 leading-relaxed">{disclosure}</p>
+    </div>
+  </div>
+)}

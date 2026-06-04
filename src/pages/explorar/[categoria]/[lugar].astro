@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
 import { sanityClient, urlFor } from '@/lib/sanity';
 import { fixPortableText } from '@/lib/fixPortableText';
 import { toHTML } from '@portabletext/to-html';
@@ -192,6 +193,19 @@ const relatedPlaces = await sanityClient.fetch(
             )}
           </div>
         </aside>
+      </div>
+
+      <!-- Dónde alojarte cerca (afiliación Stay22) -->
+      <div class="mt-12">
+        <Stay22Map
+          variant="card"
+          lat={place.location?.lat}
+          lng={place.location?.lng}
+          campaign={`lugar-${place.slug?.current ?? lugar}`}
+          title="Dónde alojarte cerca"
+          intro={`Alojamientos próximos a ${place.title} para organizar tu visita. Compara precios y reserva desde el mapa.`}
+          height={460}
+        />
       </div>
 
       <!-- Relacionados -->

@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
 import { sanityClient, queries, urlFor } from '@/lib/sanity';
 import { fixPortableText } from '@/lib/fixPortableText';
 import { toHTML } from '@portabletext/to-html';
@@ -156,8 +157,22 @@ if (!restaurant) {
           </div>
         </div>
       </div>
+
+      <!-- ¿Te quedas a dormir? (afiliación Stay22) -->
+      <div class="mt-12">
+        <Stay22Map
+          variant="card"
+          lat={restaurant.location?.lat}
+          lng={restaurant.location?.lng}
+          address={!restaurant.location ? restaurant.address : undefined}
+          campaign={`restaurante-${slug}`}
+          title="¿Te quedas a dormir cerca?"
+          intro={`Alojamientos próximos a ${restaurant.title} para redondear la escapada. Compara y reserva desde el mapa.`}
+          height={460}
+        />
+      </div>
     </div>
   </main>
-  
+
   <Footer />
 </Layout>

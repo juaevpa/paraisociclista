@@ -1,4 +1,9 @@
 ---
+// SSR: necesario para leer los filtros (?difficulty=, ?type=) de la URL en cada
+// petición. Sin esto la página se prerenderiza estática y los searchParams
+// siempre llegan vacíos, por lo que el filtro no se aplicaba nunca.
+export const prerender = false;
+
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
