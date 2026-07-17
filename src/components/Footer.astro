@@ -70,8 +70,22 @@ const currentYear = new Date().getFullYear();
       </p>
     </div>
 
+    <!-- Enlaces legales -->
+    <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+      <a href="/aviso-legal" class="text-stone-400 hover:text-white transition-colors">Aviso legal</a>
+      <a href="/privacidad" class="text-stone-400 hover:text-white transition-colors">Privacidad</a>
+      <a href="/cookies" class="text-stone-400 hover:text-white transition-colors">Cookies</a>
+      <button
+        type="button"
+        id="footer-cookie-settings"
+        class="text-stone-400 hover:text-white transition-colors"
+      >
+        Configurar cookies
+      </button>
+    </div>
+
     <!-- Bottom bar -->
-    <div class="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
+    <div class="mt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
       <p>© {currentYear} Paraíso Ciclista · Proyecto personal e independiente</p>
       <p>
         Desarrollado por{' '}
@@ -89,4 +103,10 @@ const currentYear = new Date().getFullYear();
       </p>
     </div>
   </div>
+
+  <script is:inline>
+    document.getElementById('footer-cookie-settings')?.addEventListener('click', function () {
+      if (window.pcOpenCookieSettings) window.pcOpenCookieSettings();
+    });
+  </script>
 </footer>

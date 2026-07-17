@@ -1,0 +1,96 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  updated?: string;
+  description?: string;
+}
+
+const { title, eyebrow = 'Legal', updated, description } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <Header />
+
+  <main class="flex-1 bg-white">
+    <!-- Hero editorial -->
+    <section class="border-b border-stone-200 bg-stone-50">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-4">
+          {eyebrow}
+        </p>
+        <h1 class="font-serif text-4xl md:text-5xl font-light text-stone-900 leading-tight tracking-tight">
+          {title}
+        </h1>
+        {updated && (
+          <p class="mt-5 text-sm text-stone-500">Última actualización: {updated}</p>
+        )}
+      </div>
+    </section>
+
+    <!-- Contenido -->
+    <section>
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16">
+        <div class="legal-prose text-stone-700">
+          <slot />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style is:global>
+  .legal-prose { line-height: 1.75; }
+  .legal-prose h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.6rem;
+    color: #1c1917;
+    margin-top: 2.5rem;
+    margin-bottom: 0.9rem;
+    line-height: 1.2;
+  }
+  .legal-prose h3 {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #1c1917;
+    margin-top: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+  .legal-prose p { margin-bottom: 1rem; }
+  .legal-prose ul { margin: 0 0 1rem 0; padding-left: 1.25rem; list-style: disc; }
+  .legal-prose li { margin-bottom: 0.4rem; }
+  .legal-prose a { color: #1c1917; text-decoration: underline; text-underline-offset: 2px; }
+  .legal-prose a:hover { color: #57534e; }
+  .legal-prose strong { color: #1c1917; }
+  .legal-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.9rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .legal-prose th, .legal-prose td {
+    border: 1px solid #e7e5e4;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .legal-prose th { background: #f5f5f4; font-weight: 600; color: #1c1917; }
+  .legal-note {
+    background: #fafaf9;
+    border: 1px solid #e7e5e4;
+    border-left: 3px solid #a8a29e;
+    padding: 1rem 1.25rem;
+    border-radius: 0.25rem;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+// Banner de consentimiento de cookies (RGPD / LSSI-CE art. 22.2).
+// Trabaja junto con el Consent Mode v2 declarado en Layout.astro:
+//  - Por defecto GA está DENEGADO (no instala cookies ni rastrea).
+//  - Al "Aceptar" se llama a gtag('consent','update', ...granted) y se
+//    guarda la decisión en localStorage ('pc-consent' = granted | denied).
+//  - Al "Rechazar" se mantiene denegado y se guarda la decisión.
+// El botón "Configurar cookies" del Footer reabre el banner vía
+// window.pcOpenCookieSettings().
+---
+
+<div
+  id="cookie-consent"
+  class="fixed inset-x-0 bottom-0 z-[60] hidden"
+  role="dialog"
+  aria-live="polite"
+  aria-label="Consentimiento de cookies"
+>
+  <div class="mx-auto max-w-3xl m-3 sm:m-4">
+    <div class="bg-stone-950 text-stone-200 border border-stone-800 shadow-2xl rounded-2xl p-5 sm:p-6">
+      <p class="text-[10px] uppercase tracking-[0.25em] font-semibold text-stone-500 mb-3">
+        Privacidad · Cookies
+      </p>
+      <p class="text-sm leading-relaxed text-stone-300">
+        Usamos cookies propias (técnicas, necesarias) y de terceros
+        (<strong class="text-stone-100">Google Analytics</strong> y el mapa de
+        <strong class="text-stone-100">Stay22</strong>) para medir el uso de la web y
+        mostrar alojamiento. Las analíticas y de terceros solo se activan si las aceptas.
+        Puedes aceptarlas, rechazarlas o leer más en nuestra
+        <a href="/cookies" class="underline underline-offset-2 hover:text-white">Política de cookies</a>.
+      </p>
+
+      <div class="mt-5 flex flex-col sm:flex-row gap-3 sm:items-center">
+        <button
+          id="cookie-accept"
+          class="order-1 sm:order-2 inline-flex justify-center items-center px-5 py-2.5 bg-white text-stone-900 font-semibold text-sm rounded-lg hover:bg-stone-200 transition-colors"
+        >
+          Aceptar todas
+        </button>
+        <button
+          id="cookie-reject"
+          class="order-2 sm:order-1 inline-flex justify-center items-center px-5 py-2.5 border border-stone-700 text-stone-200 font-semibold text-sm rounded-lg hover:bg-stone-900 transition-colors"
+        >
+          Rechazar
+        </button>
+        <a
+          href="/cookies"
+          class="order-3 text-xs text-stone-500 hover:text-stone-300 transition-colors sm:ml-auto"
+        >
+          Más información
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var KEY = 'pc-consent';
+    var banner = document.getElementById('cookie-consent');
+    if (!banner) return;
+
+    function gtagSafe() {
+      if (typeof window.gtag === 'function') {
+        window.gtag.apply(window, arguments);
+      }
+    }
+
+    function grant() {
+      gtagSafe('consent', 'update', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted',
+      });
+    }
+
+    function deny() {
+      gtagSafe('consent', 'update', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+      });
+    }
+
+    function show() { banner.classList.remove('hidden'); }
+    function hide() { banner.classList.add('hidden'); }
+
+    function save(value) {
+      try { localStorage.setItem(KEY, value); } catch (e) {}
+    }
+
+    function read() {
+      try { return localStorage.getItem(KEY); } catch (e) { return null; }
+    }
+
+    // Mostrar el banner solo si aún no hay decisión guardada.
+    if (read() !== 'granted' && read() !== 'denied') {
+      show();
+    }
+
+    document.getElementById('cookie-accept').addEventListener('click', function () {
+      grant();
+      save('granted');
+      hide();
+    });
+
+    document.getElementById('cookie-reject').addEventListener('click', function () {
+      deny();
+      save('denied');
+      hide();
+    });
+
+    // Permite reabrir el panel desde el Footer ("Configurar cookies").
+    window.pcOpenCookieSettings = show;
+  })();
+</script>
