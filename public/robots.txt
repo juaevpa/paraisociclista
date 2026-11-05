@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /buscar
+
+Sitemap: https://paraisociclista.com/sitemap-index.xml

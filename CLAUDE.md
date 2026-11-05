@@ -11,7 +11,9 @@ Estética editorial: serif **Fraunces** + sans **Plus Jakarta Sans**, paleta **s
 
 ## Stack y comandos
 
-- **Astro** `output: 'hybrid'` (SSG por defecto, SSR donde haga falta) + adapter `@astrojs/vercel/serverless`. Ver [astro.config.mjs](astro.config.mjs).
+- **Astro 5** (actualizado el 05/11/2026 desde Astro 4) `output: 'static'` (SSG por defecto; las páginas con `prerender = false` se renderizan en servidor) + adapter `@astrojs/vercel`. Node 22. Ver [astro.config.mjs](astro.config.mjs).
+- **Sitemap** con `@astrojs/sitemap` → `/sitemap-index.xml` (`/rutas/` añadida a mano porque es SSR; fuera buscador y legales) y `public/robots.txt`. Google Analytics `G-PTN9SBBMHK` en Layout.astro.
+- **npm 11 bloquea los scripts de instalación**: tras `npm install`, ejecutar `npm install-scripts approve esbuild sharp` y `npm rebuild esbuild sharp`, o Astro no arranca.
 - **Sanity** headless CMS. `projectId: 'kb9dsoe4'`, `dataset: 'production'`. Cliente en [src/lib/sanity.ts](src/lib/sanity.ts) (`useCdn: true`).
 - **Tailwind** (clases utilitarias inline; sin archivo CSS global salvo el `<style is:global>` de [Layout.astro](src/layouts/Layout.astro)).
 - Dev frontend: `npm run dev` (`http://localhost:4321`). Build: `npm run build`.
