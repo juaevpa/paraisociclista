@@ -192,6 +192,12 @@ const seoImage = route.mainImage ? urlFor(route.mainImage).width(1200).height(63
                   </div>
                 </div>
               </div>
+              {/* Wikiloc a veces bloquea la primera carga (Cloudflare) y el iframe queda en gris; no se puede detectar desde aquí. */}
+              <div data-map-help hidden>
+                <p class="px-6 py-3 border-t border-slate-100 text-sm text-slate-600">
+                  ¿No se ve el mapa? <button type="button" data-map-reload class="font-semibold text-slate-900 underline underline-offset-4">Volver a cargarlo</button>{wikilocUrl && <> o <a href={wikilocUrl} target="_blank" rel="noopener" data-track="wikiloc_click" data-track-label={slug} class="font-semibold text-slate-900 underline underline-offset-4">abrir la ruta en Wikiloc</a></>}.
+                </p>
+              </div>
             </div>
           )}
 
