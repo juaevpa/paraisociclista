@@ -151,19 +151,11 @@ const isEditorial = variant === 'editorial';
           frame.hidden = false;
         }
         if (placeholder) placeholder.remove();
-        var help = box.parentElement && box.parentElement.querySelector('[data-map-help]');
-        if (help) help.hidden = false;
       });
     }
     function init() {
       if (allowed()) loadAll();
       document.addEventListener('click', function (e) {
-        var again = e.target && e.target.closest ? e.target.closest('[data-map-reload]') : null;
-        if (again) {
-          var map = again.closest('[data-map-help]').parentElement.querySelector('[data-stay22-map] iframe');
-          if (map) map.src = map.src;
-          return;
-        }
         var btn = e.target && e.target.closest ? e.target.closest('[data-stay22-load]') : null;
         if (!btn) return;
         try { localStorage.setItem('pc-maps', 'granted'); } catch (err) {}

@@ -3,14 +3,15 @@ import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Stay22Map from '@/components/Stay22Map.astro';
+import RouteMap from '@/components/RouteMap.astro';
 import BookingButton from '@/components/BookingButton.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
 import { stay22LinkUrl } from '@/lib/stay22';
 import { sanityClient, queries, urlFor } from '@/lib/sanity';
 import { fixPortableText } from '@/lib/fixPortableText';
 import { toHTML } from '@portabletext/to-html';
-import { fixRoute } from '@/lib/corrections';
-import { plainText, difficultyTone, plausibleDuration, wikilocId, breadcrumbLd } from '@/lib/seo';
+import { fixRoute, routeTrack } from '@/lib/corrections';
+import { plainText, difficultyTone, plausibleDuration, breadcrumbLd } from '@/lib/seo';
 
 export async function getStaticPaths() {
   const routes = await sanityClient.fetch(`*[_type == "route"]{ slug }`);
@@ -39,12 +40,10 @@ const diff = route.difficulty
   ? { ...(tone ? difficultyColors[tone] : { bg: 'bg-slate-100', text: 'text-slate-700', emoji: '•' }), label: route.difficulty.title }
   : null;
 const duration = plausibleDuration(route.distance, route.duration);
-const wikiloc = wikilocId(route.mapEmbed);
-const wikilocUrl = wikiloc ? `https://es.wikiloc.com/wikiloc/view.do?id=${wikiloc}` : null;
+const track = routeTrack(slug);
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 const elevationText = route.elevation ? `${route.elevation.toLocaleString('es-ES', { useGrouping: 'always' })} m` : null;
-const embedSrc = route.mapEmbed?.match(/<iframe[^>]+src="([^"]+)"/i)?.[1]?.replace(/&amp;/g, '&');
 const routeFacts = [
   route.distance && `${route.distance} km`,
   elevationText && `${elevationText} de desnivel`,
@@ -53,7 +52,7 @@ const routeFacts = [
 const seoDescription = [
   route.excerpt || plainText(route.description, 110),
   routeFacts && `Ruta en bici desde Xàtiva: ${routeFacts}.`,
-  route.gpxFile ? 'Track GPX descargable.' : wikiloc ? 'Mapa y track en Wikiloc.' : '',
+  route.gpxFile ? 'Con mapa y GPX para descargar.' : '',
 ].filter(Boolean).join(' ');
 const routeLd = [
   {
@@ -173,30 +172,17 @@ const seoImage = route.mainImage ? urlFor(route.mainImage).width(1200).height(63
             </a>
           </div>
 
-          <!-- Mapa embed (Wikiloc u otro) -->
-          {embedSrc && (
+          <!-- Mapa propio (trazado calculado sobre OpenStreetMap) -->
+          {track && (
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-100">
-                <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
-                  🗺️ Mapa de la Ruta
-                </h2>
+                <h2 class="text-lg font-semibold text-slate-900">Mapa de la ruta</h2>
+                <p class="mt-1 text-sm text-slate-600">Los números marcan los kilómetros. La salida y la llegada están en la estación de Xàtiva.</p>
               </div>
-              {/* Mismo consentimiento que el mapa de Stay22 (lo gestiona el script de Stay22Map.astro). */}
-              <div class="map-embed-wrapper bg-slate-100" data-stay22-map>
-                <iframe data-src={embedSrc} title={`Mapa de Wikiloc: ${route.title}`} hidden></iframe>
-                <div class="absolute inset-0 flex items-center justify-center p-6" data-stay22-placeholder>
-                  <div class="max-w-sm text-center">
-                    <p class="text-sm text-slate-600 leading-relaxed">El mapa es de un tercero (Wikiloc) y puede instalar cookies.</p>
-                    <button type="button" data-stay22-load class="mt-4 px-6 py-3.5 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-700 transition-colors">Aceptar y mostrar el mapa</button>
-                    {wikilocUrl && <a href={wikilocUrl} target="_blank" rel="noopener" data-track="wikiloc_click" data-track-label={slug} class="mt-4 block text-sm font-semibold text-slate-900 underline underline-offset-4">Abrir la ruta en Wikiloc</a>}
-                  </div>
-                </div>
-              </div>
-              {/* Wikiloc a veces bloquea la primera carga (Cloudflare) y el iframe queda en gris; no se puede detectar desde aquí. */}
-              <div data-map-help hidden>
-                <p class="px-6 py-3 border-t border-slate-100 text-sm text-slate-600">
-                  ¿No se ve el mapa? <button type="button" data-map-reload class="font-semibold text-slate-900 underline underline-offset-4">Volver a cargarlo</button>{wikilocUrl && <> o <a href={wikilocUrl} target="_blank" rel="noopener" data-track="wikiloc_click" data-track-label={slug} class="font-semibold text-slate-900 underline underline-offset-4">abrir la ruta en Wikiloc</a></>}.
-                </p>
+              <RouteMap slug={slug!} title={route.title} track={track} />
+              <div class="px-6 py-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-4">
+                <a href={route.gpxFile} download={`${slug}.gpx`} data-track="gpx_download" data-track-label={slug} class="shrink-0 inline-flex items-center justify-center px-6 py-3.5 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-700 transition-colors">Descargar GPX</a>
+                <p class="text-sm text-slate-600 leading-relaxed">Trazado calculado por carretera sobre OpenStreetMap. No lo hemos rodado: revísalo antes de salir y respeta la señalización.</p>
               </div>
             </div>
           )}
@@ -260,7 +246,7 @@ const seoImage = route.mainImage ? urlFor(route.mainImage).width(1200).height(63
                   <div>
                     <p class="text-sm text-slate-500">Desnivel</p>
                     <p class="text-xl font-bold text-slate-900">{elevationText}</p>
-                    <p class="text-xs text-slate-500">Según el track de Wikiloc</p>
+                    <p class="text-xs text-slate-500">Aproximado, según el trazado</p>
                   </div>
                 </div>
               )}
@@ -306,34 +292,16 @@ const seoImage = route.mainImage ? urlFor(route.mainImage).width(1200).height(63
             <p class="text-sm text-slate-600 mb-3">¿Vienes de fuera? Duerme en Xàtiva y sal pedaleando desde la puerta.</p>
             <BookingButton label="Buscar alojamiento en Xàtiva" campaign={`ruta-${slug}-boton`} />
 
-            {wikilocUrl && (
+            {route.gpxFile && (
               <a
-                href={wikilocUrl}
-                target="_blank"
-                rel="noopener"
-                data-track="wikiloc_click"
+                href={route.gpxFile}
+                download={`${slug}.gpx`}
+                data-track="gpx_download"
                 data-track-label={slug}
                 class="mt-4 flex items-center justify-center gap-2 w-full px-5 py-3 border border-slate-300 text-slate-900 font-semibold rounded-xl hover:bg-slate-50 transition-colors"
               >
-                Ver y descargar el track en Wikiloc
+                Descargar GPX
               </a>
-            )}
-
-            {route.gpxFile && (
-              <>
-                <hr class="my-6 border-slate-100" />
-                <a
-                  href={route.gpxFile}
-                  data-track="gpx_download"
-                  data-track-label={slug}
-                  download
-                  target="_blank"
-                  rel="noopener"
-                  class="flex items-center justify-center gap-2 w-full px-5 py-3 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"
-                >
-                  ⬇️ Descargar archivo GPX
-                </a>
-              </>
             )}
           </div>
         </div>
@@ -343,20 +311,3 @@ const seoImage = route.mainImage ? urlFor(route.mainImage).width(1200).height(63
 
   <Footer />
 </Layout>
-
-<style is:global>
-  .map-embed-wrapper {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-  .map-embed-wrapper iframe,
-  .map-embed-wrapper embed,
-  .map-embed-wrapper object {
-    position: absolute;
-    inset: 0;
-    width: 100% !important;
-    height: 100% !important;
-    border: 0;
-  }
-</style>

@@ -16,9 +16,9 @@ const { routes } = Astro.props as { routes: GuideRoute[] };
 const level = DIFFICULTY_LEVELS[nivel];
 
 const descriptions: Record<string, string> = {
-  facil: 'Rutas en bici fáciles con salida desde Xàtiva: distancia, tipo y descripción de cada recorrido, seleccionadas de Wikiloc. Ideales para una primera salida.',
-  moderada: 'Rutas en bici de dificultad moderada desde Xàtiva: distancia, tipo y descripción de cada recorrido por la comarca, seleccionadas de Wikiloc.',
-  dificil: 'Rutas en bici difíciles desde Xàtiva: las salidas más largas de la selección, con distancia, tipo y descripción. Recorridos seleccionados de Wikiloc.',
+  facil: 'Rutas en bici fáciles con salida desde Xàtiva: distancia, tipo y descripción de cada recorrido, con mapa y GPX. Ideales para una primera salida.',
+  moderada: 'Rutas en bici de dificultad moderada desde Xàtiva: distancia, tipo y descripción de cada recorrido por la comarca, con mapa y GPX.',
+  dificil: 'Rutas en bici difíciles desde Xàtiva: las salidas más largas de la selección, con distancia, tipo y descripción. Con mapa y GPX.',
 };
 const crumbs = [
   { name: 'Inicio', url: '/' },

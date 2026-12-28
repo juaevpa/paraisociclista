@@ -1,0 +1,61 @@
+---
+// Mapa propio de una ruta (Leaflet + mapa base del IGN). Dibuja el trazado de
+// src/data/tracks.json, generado con scripts/make-tracks.mjs. No usa cookies ni
+// necesita consentimiento: el mapa base del IGN no las instala.
+// Sin iconos: los puntos son círculos y los botones de zoom llevan texto.
+interface Props { slug: string; title: string; track: { line: number[][]; marks: number[][] } }
+const { slug, title, track } = Astro.props;
+---
+<div class="route-map" data-route-map role="region" aria-label={`Mapa de la ruta ${title}`}>
+  <div class="route-map__canvas" data-canvas></div>
+  <div class="route-map__zoom">
+    <button type="button" data-zoom="1">Acercar</button>
+    <button type="button" data-zoom="-1">Alejar</button>
+    <button type="button" data-zoom="0">Ver entera</button>
+  </div>
+  <script type="application/json" data-track-json set:html={JSON.stringify({ slug, line: track.line, marks: track.marks })}></script>
+</div>
+
+<script>
+  async function start(box: HTMLElement) {
+    const [{ default: L }] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+    const data = JSON.parse(box.querySelector('[data-track-json]')!.textContent!);
+    const map = L.map(box.querySelector('[data-canvas]') as HTMLElement, {
+      zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, minZoom: 8, maxZoom: 17,
+    });
+    map.attributionControl.setPrefix(false);
+    L.tileLayer('https://www.ign.es/wmts/ign-base?layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}', {
+      attribution: 'Mapa: <a href="https://www.scne.es/" target="_blank" rel="noopener">CC BY 4.0 scne.es</a> (IGN). Trazado: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    }).addTo(map);
+    L.polyline(data.line, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(map);
+    const line = L.polyline(data.line, { color: '#c2410c', weight: 4, interactive: false }).addTo(map);
+    for (const [km, lat, lng] of data.marks) {
+      L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'route-map__km', html: String(km), iconSize: [26, 18] }) }).addTo(map);
+    }
+    L.circleMarker(data.line[0], { radius: 8, color: '#fff', weight: 3, fillColor: '#1c1917', fillOpacity: 1 })
+      .bindTooltip('Salida: estación de Xàtiva', { permanent: false }).addTo(map);
+    const fit = () => map.fitBounds(line.getBounds(), { padding: [24, 24] });
+    fit();
+    box.addEventListener('click', (e) => {
+      const z = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]')?.dataset.zoom;
+      if (z === '0') fit(); else if (z) map.setZoom(map.getZoom() + Number(z));
+    });
+  }
+  // La librería solo se descarga cuando el mapa se acerca a la pantalla.
+  document.querySelectorAll<HTMLElement>('[data-route-map]').forEach((box) => {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(box); }
+    }, { rootMargin: '400px' });
+    io.observe(box);
+  });
+</script>
+
+<style is:global>
+  .route-map { position: relative; isolation: isolate; background: #e7e5e4; }
+  .route-map__canvas { height: clamp(340px, 60vh, 560px); }
+  .route-map .leaflet-container { font-family: inherit; }
+  .route-map__zoom { position: absolute; z-index: 1000; top: .75rem; right: .75rem; display: flex; flex-direction: column; gap: .375rem; }
+  .route-map__zoom button { background: #fff; color: #1c1917; font-size: .8125rem; font-weight: 600; padding: .5rem .75rem; border-radius: .5rem; border: 1px solid #d6d3d1; }
+  .route-map__zoom button:hover { background: #f5f5f4; }
+  .route-map__km { background: #1c1917; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; border-radius: 9px; }
+</style>

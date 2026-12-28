@@ -86,8 +86,3 @@ export function plausibleDuration(distanceKm?: number, duration?: string): strin
   return `${m[1]} h ${m[2]} min`;
 }
 
-/** Id de Wikiloc a partir del HTML del embed (…embedv2.do?id=678691…). */
-export function wikilocId(embed?: string): string | null {
-  const m = embed?.match(/[?&]id=(\d+)/);
-  return m ? m[1] : null;
-}

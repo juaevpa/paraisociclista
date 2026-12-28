@@ -1,6 +1,6 @@
 ---
 // Lista editorial de rutas: distancia, dificultad, tipo y extracto. Sin duración (no es fiable).
-// El desnivel sale del track de Wikiloc (ver corrections.ts).
+// Distancia y desnivel salen de src/data/tracks.json (ver corrections.ts).
 import { plainText } from '@/lib/seo';
 import { formatKm, type GuideRoute } from '@/lib/guides';
 
@@ -61,6 +61,6 @@ const { routes } = Astro.props;
   })}
 </ul>
 <p class="mt-4 text-xs text-stone-400 leading-relaxed max-w-3xl">
-  Selección de rutas publicadas en Wikiloc, no recorridas por el equipo de Paraíso Ciclista. Revisa el
+  Recorridos propuestos por Paraíso Ciclista y calculados por carretera, no rodados por el equipo. Revisa el
   trazado, el estado de la carretera y la previsión antes de salir.
 </p>
