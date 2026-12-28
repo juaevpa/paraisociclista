@@ -1,0 +1,66 @@
+---
+// Lista editorial de rutas: distancia, dificultad, tipo y extracto. Sin duración (no es fiable).
+// El desnivel sale del track de Wikiloc (ver corrections.ts).
+import { plainText } from '@/lib/seo';
+import { formatKm, type GuideRoute } from '@/lib/guides';
+
+interface Props {
+  routes: GuideRoute[];
+}
+
+const { routes } = Astro.props;
+---
+
+<ul class="divide-y divide-stone-200 border-y border-stone-200">
+  {routes.map((r, i) => {
+    const excerpt = plainText(r.description, 240);
+    return (
+      <li class="py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8">
+        <div class="md:col-span-1">
+          <span class="font-serif text-sm text-stone-400 font-light">{String(i + 1).padStart(2, '0')}</span>
+        </div>
+        <div class="md:col-span-8">
+          <h3 class="font-serif text-2xl md:text-3xl font-light text-stone-900 leading-tight tracking-tight">
+            <a href={r.url} class="hover:text-stone-600 transition-colors">{r.title}</a>
+          </h3>
+          {excerpt && <p class="mt-3 text-stone-600 leading-relaxed">{excerpt}</p>}
+          <a href={r.url} class="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-stone-900 hover:text-stone-600">
+            Ver la ruta
+          </a>
+        </div>
+        <dl class="md:col-span-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-1 gap-3 text-sm">
+          {r.distance != null && (
+            <div>
+              <dt class="text-[11px] uppercase tracking-[0.2em] text-stone-400">Distancia</dt>
+              <dd class="font-serif text-xl text-stone-900">{formatKm(r.distance)}</dd>
+            </div>
+          )}
+          {r.elevation && (
+            <div>
+              <dt class="text-[11px] uppercase tracking-[0.2em] text-stone-400">Desnivel</dt>
+              <dd class="font-serif text-xl text-stone-900">{r.elevation.toLocaleString('es-ES', { useGrouping: 'always' })} m</dd>
+            </div>
+          )}
+          {r.difficultyTitle && (
+            <div>
+              <dt class="text-[11px] uppercase tracking-[0.2em] text-stone-400">Dificultad</dt>
+              <dd class="text-stone-800"><a href={`/rutas/dificultad/${r.difficulty}/`} class="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900">{r.difficultyTitle}</a></dd>
+            </div>
+          )}
+          <div>
+            <dt class="text-[11px] uppercase tracking-[0.2em] text-stone-400">Tipo</dt>
+            <dd class="text-stone-800">
+              {r.routeType === 'carretera'
+                ? <a href="/rutas/carretera/" class="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900">Carretera</a>
+                : r.routeTypeTitle ?? 'Sin especificar'}
+            </dd>
+          </div>
+        </dl>
+      </li>
+    );
+  })}
+</ul>
+<p class="mt-4 text-xs text-stone-400 leading-relaxed max-w-3xl">
+  Selección de rutas publicadas en Wikiloc, no recorridas por el equipo de Paraíso Ciclista. Revisa el
+  trazado, el estado de la carretera y la previsión antes de salir.
+</p>

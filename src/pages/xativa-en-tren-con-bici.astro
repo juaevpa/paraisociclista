@@ -1,0 +1,52 @@
+---
+import TextGuide from '@/components/guides/TextGuide.astro';
+
+const faqs = [
+  { q: '¿Cuánto cuesta llevar la bici en el tren a Xàtiva?', a: 'Nada: en Cercanías la bici viaja gratis, una por persona. Solo pagas tu billete.' },
+  { q: '¿Y si el tren va lleno?', a: 'Si hay mucha ocupación y no puedes subir con la bici, puedes coger otro tren o pedir la devolución del billete, según Renfe.' },
+  { q: '¿Hay tren de Xàtiva a Alcoi?', a: 'Ahora no. La línea está cerrada por obras desde el 24 de marzo de 2025 y Adif prevé terminar en septiembre de 2027. Hay autobús sustitutivo; pregunta a Renfe si admite bicis.' },
+];
+---
+
+<TextGuide
+  title="A Xàtiva en tren con la bici desde València: C-2, precio y normas"
+  description="Cómo ir a Xàtiva en tren con la bici desde València: duración y precio de la C-2, normas de Renfe para bicis y qué ruta hacer al llegar."
+  crumbs={[{ name: 'Inicio', url: '/' }, { name: 'En tren con la bici', url: '/xativa-en-tren-con-bici/' }]}
+  eyebrow="Guía · Cómo llegar"
+  h1="A Xàtiva en tren"
+  emphasis="con la bici"
+  intro="Desde València Nord, la C-2 te deja en Xàtiva en alrededor de una hora y la bici no paga."
+  campaign="tren-bici"
+  checked="28 de diciembre de 2026"
+  faqs={faqs}
+  sources={[
+    { label: 'Renfe: viajar con bicicleta en Cercanías Valencia', url: 'https://www.renfe.com/es/es/cercanias/cercanias-valencia/viajar-con' },
+    { label: 'SunClub: excursiones en tren desde València (horarios y precios de diciembre de 2026)', url: 'https://sunclubnetwork.com/en/magazine/day-trips-from-valencia-by-train-and-car/' },
+    { label: 'Alicante Plaza: obras de la línea Alcoi-Xàtiva', url: 'https://alicanteplaza.es/alicanteplaza/alcoy-el-comtat/las-obras-del-tren-alcoy-xativa-se-alargan-nueve-meses-se-preve-su-finalizacion-en-septiembre-de-2027' },
+  ]}
+>
+  <h2>El tren, en corto</h2>
+  <ul>
+    <li><strong>Línea:</strong> C-2 de Cercanías, desde València Nord.</li>
+    <li><strong>Duración:</strong> entre 56 y 67 minutos.</li>
+    <li><strong>Precio:</strong> 4,35 € por trayecto en diciembre de 2026.</li>
+    <li><strong>Frecuencia:</strong> 33 trenes el sábado 19 de diciembre de 2026. El último de vuelta salía a las 22:06.</li>
+  </ul>
+  <p>Los horarios cambian en festivos y por obras: míralos en la web de Renfe el mismo día.</p>
+
+  <h2>Normas para llevar la bici</h2>
+  <ul>
+    <li>Viaja gratis, una por persona.</li>
+    <li>Va en los espacios señalizados. Si el tren no tiene, en la plataforma de acceso, sin cortar el paso.</li>
+    <li>Tú la subes, la vigilas y la bajas.</li>
+  </ul>
+  <p>Los trenes Regional e Intercity también paran en Xàtiva, pero tienen otra tarifa y otras normas: consúltalas antes de comprar.</p>
+
+  <h2>Qué hacer al llegar</h2>
+  <ul>
+    <li><strong>Para empezar suave:</strong> <a href="/rutas/xativa-canal-navarres-sellent-xativa/">Canal de Navarrés y Sellent</a>, 56 km y la más fácil de la selección.</li>
+    <li><strong>Media distancia:</strong> <a href="/rutas/xativa-navarres-villanueva-de-castellon/">Navarrés y Villanueva de Castellón</a>, 74 km y unos 650 m de desnivel.</li>
+    <li><strong>Para escalar:</strong> <a href="/rutas/xativa-monduver-tavernes-de-la-valldigna/">Mondúver y Tavernes</a>, 84,5 km y unos 1.600 m. O elige entre los <a href="/rutas/puertos-cerca-de-xativa/">puertos cerca de Xàtiva</a>.</li>
+  </ul>
+  <p>Si te quedas a dormir, un día da para la ruta y el otro para el castillo o una segunda salida: aquí tienes un <a href="/escapada-fin-de-semana-xativa/">plan de fin de semana</a>.</p>
+</TextGuide>

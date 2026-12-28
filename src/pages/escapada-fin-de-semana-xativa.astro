@@ -1,0 +1,210 @@
+---
+// Escapada de fin de semana: plan orientativo de sábado y domingo enlazando
+// rutas, fichas, restaurantes y alojamiento. Sin horarios inventados.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import HotelRows from '@/components/guides/HotelRows.astro';
+import { XATIVA_POINTS } from '@/lib/hotelCoords';
+import {
+  loadRoutes,
+  loadPlaces,
+  loadRestaurants,
+  loadHotels,
+  nearestHotels,
+  formatKm,
+  formatRating,
+  priceSymbols,
+  breadcrumbLd,
+  type GuidePlace,
+  type GuideRoute,
+} from '@/lib/guides';
+
+const [routes, places, restaurants, hotels] = await Promise.all([loadRoutes(), loadPlaces(), loadRestaurants(), loadHotels()]);
+
+const byDistance = (a: GuideRoute, b: GuideRoute) => (a.distance ?? Infinity) - (b.distance ?? Infinity);
+const easy = routes.filter((r) => r.difficulty === 'facil').sort(byDistance)[0];
+const moderate = routes.filter((r) => r.difficulty === 'moderada').sort(byDistance);
+const saturdayRoutes = [easy, moderate[0]].filter(Boolean) as GuideRoute[];
+const sundayRoute = moderate[1];
+
+const place = (slug: string) => places.find((p) => p.slug === slug);
+const pick = (slugs: string[]) => slugs.map(place).filter(Boolean) as GuidePlace[];
+const saturdayPlaces = pick(['castillo-xativa', 'casa-alejandro-vi', 'plaza-mercat', 'fuente-25-canos']);
+const sundayPlaces = pick(['colegiata-basilica-de-santa-maria', 'museo-almodi', 'museo-bellas-artes']);
+
+// Centro: a menos de 800 m de la Plaça del Mercat.
+const topRestaurants = restaurants
+  .filter((r) => r.rating != null && r.toCentre != null && r.toCentre <= 800)
+  .sort((a, b) => (b.rating as number) - (a.rating as number))
+  .slice(0, 3);
+const centreHotels = nearestHotels(hotels, 'toCentre', 20)
+  .filter((h) => (h.toCentre as number) <= 500)
+  .sort((a, b) => (b.rating as number) - (a.rating as number))
+  .slice(0, 3);
+
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Escapada de fin de semana', url: '/escapada-fin-de-semana-xativa/' },
+];
+---
+
+<Layout
+  title="Escapada de fin de semana a Xàtiva: qué ver, dónde comer y dónde dormir"
+  description="Plan de fin de semana en Xàtiva: una ruta en bici el sábado, castillo y casco antiguo, museos y Colegiata el domingo, y dónde comer y dormir en el centro."
+  jsonLd={breadcrumbLd(crumbs)}
+>
+  <Header />
+  <main class="flex-1 bg-white">
+    <Breadcrumbs items={crumbs} />
+    <GuideHero
+      eyebrow="Guía · Fin de semana"
+      title="Escapada de fin de semana a Xàtiva:"
+      emphasis="qué ver, dónde comer y dónde dormir"
+      intro="Un plan orientativo para dos días: pedalear por la comarca, subir al castillo y recorrer el casco antiguo y sus museos."
+    />
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Sábado -->
+      <section id="sabado" class="py-16 md:py-20 border-b border-stone-200 scroll-mt-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-4">
+            <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Día 01</p>
+            <h2 class="font-serif text-4xl md:text-5xl font-light text-stone-900 leading-tight tracking-tight">Sábado</h2>
+            <p class="mt-4 text-stone-600 leading-relaxed">Bici por la mañana y, por la tarde, el castillo y el casco antiguo a pie.</p>
+          </div>
+          <div class="lg:col-span-8 space-y-10">
+            {saturdayRoutes.length > 0 && (
+              <div>
+                <h3 class="font-serif text-2xl font-light text-stone-900">Mañana: una ruta en bici</h3>
+                <p class="mt-2 text-stone-600 leading-relaxed">Elige según tu forma: la ruta fácil para rodar tranquilo o la moderada más corta si quieres algo más de exigencia.</p>
+                <ul class="mt-5 divide-y divide-stone-200 border-y border-stone-200">
+                  {saturdayRoutes.map((r) => (
+                    <li class="py-4 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
+                      <a href={r.url} class="flex-1 font-serif text-xl font-light text-stone-900 hover:text-stone-600 transition-colors">{r.title}</a>
+                      <span class="text-sm text-stone-500">{[formatKm(r.distance), r.difficultyTitle].filter(Boolean).join(' · ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {saturdayPlaces.length > 0 && (
+              <div>
+                <h3 class="font-serif text-2xl font-light text-stone-900">Tarde: castillo y casco antiguo</h3>
+                <p class="mt-2 text-stone-600 leading-relaxed">La subida al castillo es empinada; si vienes de la ruta, tómatela con calma. Al bajar, el casco antiguo se recorre a pie.</p>
+                <ul class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-px bg-stone-200 border border-stone-200">
+                  {saturdayPlaces.map((p) => (
+                    <li class="bg-white p-5">
+                      <a href={p.url} class="font-serif text-xl font-light text-stone-900 hover:text-stone-600 transition-colors">{p.title}</a>
+                      {p.excerpt && <p class="mt-1 text-sm text-stone-600 leading-relaxed">{p.excerpt}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <!-- Domingo -->
+      <section id="domingo" class="py-16 md:py-20 border-b border-stone-200 scroll-mt-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-4">
+            <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Día 02</p>
+            <h2 class="font-serif text-4xl md:text-5xl font-light text-stone-900 leading-tight tracking-tight">Domingo</h2>
+            <p class="mt-4 text-stone-600 leading-relaxed">Museos y Colegiata, o una segunda ruta si aún te quedan piernas.</p>
+          </div>
+          <div class="lg:col-span-8 space-y-10">
+            {sundayPlaces.length > 0 && (
+              <div>
+                <h3 class="font-serif text-2xl font-light text-stone-900">Opción A: museos y Colegiata</h3>
+                <ul class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-px bg-stone-200 border border-stone-200">
+                  {sundayPlaces.map((p) => (
+                    <li class="bg-white p-5">
+                      <a href={p.url} class="font-serif text-xl font-light text-stone-900 hover:text-stone-600 transition-colors">{p.title}</a>
+                      {p.excerpt && <p class="mt-1 text-sm text-stone-600 leading-relaxed">{p.excerpt}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {sundayRoute && (
+              <div>
+                <h3 class="font-serif text-2xl font-light text-stone-900">Opción B: otra ruta</h3>
+                <p class="mt-2 text-stone-600 leading-relaxed">
+                  <a href={sundayRoute.url} class="font-semibold text-stone-900 underline underline-offset-4">{sundayRoute.title}</a>
+                  {sundayRoute.distance != null && <> ({formatKm(sundayRoute.distance)}, {sundayRoute.difficultyTitle?.toLowerCase()})</>}.
+                  O consulta las <a href="/rutas/" class="font-semibold text-stone-900 underline underline-offset-4">demás rutas</a>.
+                </p>
+              </div>
+            )}
+            <p class="text-sm text-stone-500 leading-relaxed border-l-2 border-stone-300 pl-4">
+              Los horarios de apertura de monumentos y museos cambian según la temporada: consúltalos en la web oficial
+              de turismo de Xàtiva antes de ir. Más lugares en <a href="/que-ver-en-xativa/" class="underline underline-offset-4">qué ver en Xàtiva</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dónde comer -->
+      {topRestaurants.length > 0 && (
+        <section id="comer" class="py-16 md:py-20 border-b border-stone-200 scroll-mt-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4">
+              <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Comer</p>
+              <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Dónde comer</h2>
+              <p class="mt-4 text-stone-600 leading-relaxed">Los tres restaurantes del centro con mejor valoración pública (orientativa; no los hemos visitado).</p>
+              <a href="/donde-comer-en-xativa/" class="mt-6 inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+                Todos los restaurantes
+              </a>
+            </div>
+            <ul class="lg:col-span-8 divide-y divide-stone-200 border-y border-stone-200">
+              {topRestaurants.map((r) => (
+                <li class="py-5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
+                  <a href={r.url} class="flex-1 font-serif text-xl md:text-2xl font-light text-stone-900 hover:text-stone-600 transition-colors">{r.name}</a>
+                  <span class="text-sm text-stone-600">
+                    <span class="font-semibold text-stone-800">{formatRating(r.rating)} / 5</span>
+                    {r.priceLevel ? <span class="ml-3 tracking-widest">{priceSymbols(r.priceLevel)}</span> : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <!-- Dónde dormir -->
+      {centreHotels.length > 0 && (
+        <section id="dormir" class="py-16 md:py-20 scroll-mt-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4">
+              <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Dormir</p>
+              <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Dónde dormir</h2>
+              <p class="mt-4 text-stone-600 leading-relaxed">Para un fin de semana a pie, el centro: monumentos, restaurantes y estación a un paseo.</p>
+              <a href="/donde-dormir-en-xativa/" class="mt-6 inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+                Guía de dónde dormir
+              </a>
+            </div>
+            <div class="lg:col-span-8">
+              <HotelRows hotels={centreHotels} campaign="escapada" detail="centre" />
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+
+    <Stay22Map
+      variant="editorial"
+      lat={XATIVA_POINTS.centro.lat}
+      lng={XATIVA_POINTS.centro.lng}
+      campaign="escapada-mapa"
+      title="Alojamiento para tu fin de semana"
+      intro="Compara precios y disponibilidad en Xàtiva para tus fechas."
+      height={500}
+    />
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,41 @@
+---
+// Rutas por dificultad. Solo se generan los niveles con al menos una ruta.
+import RoutesGuide from '@/components/guides/RoutesGuide.astro';
+import { loadRoutes, DIFFICULTY_LEVELS, type GuideRoute } from '@/lib/guides';
+
+export async function getStaticPaths() {
+  const routes = await loadRoutes();
+  return Object.keys(DIFFICULTY_LEVELS)
+    .map((nivel) => ({ nivel, routes: routes.filter((r) => r.difficulty === nivel) }))
+    .filter((g) => g.routes.length > 0)
+    .map((g) => ({ params: { nivel: g.nivel }, props: { routes: g.routes } }));
+}
+
+const { nivel } = Astro.params as { nivel: string };
+const { routes } = Astro.props as { routes: GuideRoute[] };
+const level = DIFFICULTY_LEVELS[nivel];
+
+const descriptions: Record<string, string> = {
+  facil: 'Rutas en bici fáciles con salida desde Xàtiva: distancia, tipo y descripción de cada recorrido, seleccionadas de Wikiloc. Ideales para una primera salida.',
+  moderada: 'Rutas en bici de dificultad moderada desde Xàtiva: distancia, tipo y descripción de cada recorrido por la comarca, seleccionadas de Wikiloc.',
+  dificil: 'Rutas en bici difíciles desde Xàtiva: las salidas más largas de la selección, con distancia, tipo y descripción. Recorridos seleccionados de Wikiloc.',
+};
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Rutas', url: '/rutas/' },
+  { name: `Rutas ${level.plural}`, url: `/rutas/dificultad/${nivel}/` },
+];
+---
+
+<RoutesGuide
+  routes={routes}
+  crumbs={crumbs}
+  title={level.pageTitle}
+  description={descriptions[nivel]}
+  eyebrow={`Rutas · Dificultad ${level.title.toLowerCase()}`}
+  h1={`Rutas en bici ${level.plural}`}
+  emphasis="desde Xàtiva"
+  intro={level.intro}
+  campaign={`rutas-${nivel}`}
+  current={nivel}
+/>

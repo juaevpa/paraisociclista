@@ -3,12 +3,31 @@ import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Stay22Map from '@/components/Stay22Map.astro';
-import { sanityClient, queries, urlFor } from '@/lib/sanity';
+import { sanityClient, urlFor } from '@/lib/sanity';
+import { stay22LinkUrl } from '@/lib/stay22';
+import StayDates from '@/components/StayDates.astro';
+import { displayName } from '@/lib/seo';
+import { rankHotels, hotelLocation, hotelZone, distanceMeters, approxDistance, localityFromAddress, XATIVA_POINTS } from '@/lib/hotelCoords';
 
-const hotels = await sanityClient.fetch(queries.allHotels);
+const allHotels = await sanityClient.fetch(
+  `*[_type == "hotel"] { _id, title, slug, mainImage, rating, priceLevel, address, location }`
+);
+// Centro primero, luego resto de Xàtiva y comarca; dentro de cada zona, mejor valorados primero.
+const hotels = rankHotels(allHotels).map((h: any) => {
+  const coords = hotelLocation(h);
+  const zone = hotelZone(h);
+  const toCentre = coords ? distanceMeters(coords, XATIVA_POINTS.centro) : undefined;
+  const where =
+    zone === 'comarca'
+      ? [localityFromAddress(h.address), toCentre != null && `a ${approxDistance(toCentre)} de Xàtiva`].filter(Boolean).join(' · ')
+      : toCentre != null
+        ? `Xàtiva · a ${approxDistance(toCentre)} de la Plaça del Mercat`
+        : 'Xàtiva';
+  return { ...h, coords, where: where || h.address };
+});
 ---
 
-<Layout title="Alojamiento · Paraíso Ciclista" description="Hoteles, casas rurales y apartamentos bike-friendly en Xàtiva y su comarca.">
+<Layout title="Alojamiento en Xàtiva y comarca: hoteles, apartamentos y casas rurales · Paraíso Ciclista" description="Hoteles, casas rurales y apartamentos en Xàtiva y su comarca: ubicación, valoraciones y precios para tu escapada ciclista.">
   <Header />
 
   <main class="flex-1 bg-white">
@@ -27,52 +46,86 @@ const hotels = await sanityClient.fetch(queries.allHotels);
           </div>
           <div class="lg:col-span-4 lg:pl-8 lg:border-l border-stone-200">
             <p class="text-base md:text-lg text-stone-600 leading-relaxed">
-              Hoteles, casas rurales y apartamentos en Xàtiva y comarca. Selección con atención al ciclista: parking para bicis, desayuno temprano y punto de lavado.
+              Hoteles, casas rurales y apartamentos en Xàtiva y comarca, ordenados por zona: primero el centro. Si viajas con la bici, pregunta antes por el guardabicis, el desayuno temprano y dónde lavarla.
             </p>
             <div class="mt-6 text-[11px] uppercase tracking-[0.2em] text-stone-500 font-semibold">
               {hotels.length} alojamientos
             </div>
+            <a
+              href="#mapa-reservas"
+              class="mt-6 inline-flex items-center gap-3 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors"
+            >
+              Ver precios en el mapa
+            </a>
+            <a href="/donde-dormir-en-xativa/" class="mt-4 block text-sm font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600">
+              ¿Qué zona elegir? Guía de dónde dormir en Xàtiva
+            </a>
+            <ul class="mt-4 space-y-2 text-sm">
+              <li><a href="/alojamiento/hoteles-en-xativa/" class="text-stone-700 hover:text-stone-900 hover:underline">Hoteles en Xàtiva</a></li>
+              <li><a href="/alojamiento/apartamentos-en-xativa/" class="text-stone-700 hover:text-stone-900 hover:underline">Apartamentos en Xàtiva</a></li>
+              <li><a href="/alojamiento/cerca-del-castillo-de-xativa/" class="text-stone-700 hover:text-stone-900 hover:underline">Dormir cerca del castillo</a></li>
+              <li><a href="/alojamiento/comarca/" class="text-stone-700 hover:text-stone-900 hover:underline">Casas rurales cerca de Xàtiva</a></li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="mb-6 max-w-xl"><StayDates /></div>
+      <p class="mb-8 text-xs text-stone-500 leading-relaxed max-w-3xl">
+        Los botones "Ver precios" son enlaces de afiliado (Stay22): si reservas, podemos recibir una comisión sin coste para ti.
+        Valoraciones orientativas a partir de datos públicos; no hemos visitado estos alojamientos.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
         {hotels.map((h: any, idx: number) => {
           const num = String(idx + 1).padStart(2, '0');
+          const name = displayName(h.title);
+          const campaign = `alojamiento-listado-${h.slug.current}`;
           return (
-            <a href={`/alojamiento/${h.slug.current}`} class="group block">
-              <div class="relative aspect-[5/4] overflow-hidden bg-stone-100 mb-4">
-                {h.mainImage ? (
-                  <img
-                    src={urlFor(h.mainImage).width(700).height(560).url()}
-                    alt={h.title}
-                    class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div class="absolute inset-0 bg-stone-200 flex items-center justify-center">
-                    <span class="font-serif text-6xl font-light text-stone-400">{num}</span>
-                  </div>
-                )}
-              </div>
+            <div class="group">
+              <a href={`/alojamiento/${h.slug.current}/`} class="block">
+                <div class="relative aspect-[5/4] overflow-hidden bg-stone-100 mb-4">
+                  {h.mainImage ? (
+                    <img
+                      src={urlFor(h.mainImage).width(700).height(560).url()}
+                      alt={name}
+                      width="700"
+                      height="560"
+                      class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div class="absolute inset-0 bg-stone-200 flex items-center justify-center">
+                      <span class="font-serif text-6xl font-light text-stone-400">{num}</span>
+                    </div>
+                  )}
+                </div>
 
-              <div class="flex items-start justify-between gap-4 mb-1">
-                <span class="font-serif text-sm text-stone-400 font-light">{num}</span>
-                {h.rating && (
-                  <span class="text-[11px] uppercase tracking-[0.2em] font-semibold text-stone-600">
-                    {h.rating.toFixed(1)} / 5
-                  </span>
-                )}
-              </div>
-              <h3 class="font-serif text-xl md:text-2xl font-light text-stone-900 leading-[1.15] tracking-tight group-hover:text-stone-600 transition-colors">
-                {h.title}
-              </h3>
-              {h.address && (
-                <p class="mt-2 text-sm text-stone-500 line-clamp-1">{h.address}</p>
-              )}
-            </a>
+                <div class="flex items-start justify-between gap-4 mb-1">
+                  <span class="font-serif text-sm text-stone-400 font-light">{num}</span>
+                  {h.rating && (
+                    <span class="text-[11px] uppercase tracking-[0.2em] font-semibold text-stone-600" title="Valoración orientativa (datos públicos)">
+                      {h.rating.toFixed(1)} / 5
+                    </span>
+                  )}
+                </div>
+                <h3 class="font-serif text-xl md:text-2xl font-light text-stone-900 leading-[1.15] tracking-tight group-hover:text-stone-600 transition-colors">
+                  {name}
+                </h3>
+                <p class="mt-2 text-sm text-stone-500 line-clamp-1">{h.where}</p>
+              </a>
+              <a
+                href={stay22LinkUrl({ hotelname: h.title, address: h.address, lat: h.coords?.lat, lng: h.coords?.lng, campaign })}
+                target="_blank"
+                rel="sponsored noopener"
+                data-track="affiliate_click"
+                data-track-label={campaign}
+                class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 border border-stone-900 text-stone-900 text-[11px] uppercase tracking-[0.2em] font-semibold hover:bg-stone-900 hover:text-white transition-colors"
+              >
+                Ver precios
+              </a>
+            </div>
           );
         })}
       </div>
@@ -86,6 +139,7 @@ const hotels = await sanityClient.fetch(queries.allHotels);
 
     <!-- Mapa de reservas (afiliación Stay22) -->
     <Stay22Map
+      id="mapa-reservas"
       variant="editorial"
       campaign="alojamiento-listado"
       title="Busca tu alojamiento en Xàtiva"

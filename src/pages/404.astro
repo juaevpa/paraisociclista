@@ -1,0 +1,51 @@
+---
+// Página 404 útil: en vez de un error genérico, lleva a las guías principales.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { stay22LinkUrl } from '@/lib/stay22';
+
+const links = [
+  { href: '/rutas/', title: 'Rutas en bici', text: 'Selección de rutas desde Xàtiva con mapa y track.' },
+  { href: '/donde-dormir-en-xativa/', title: 'Dónde dormir', text: 'Alojamientos por zona, con precios y disponibilidad.' },
+  { href: '/que-ver-en-xativa/', title: 'Qué ver', text: 'Castillo, Colegiata, museos y rincones del casco antiguo.' },
+  { href: '/donde-comer-en-xativa/', title: 'Dónde comer', text: 'Restaurantes por zona y precio.' },
+];
+---
+
+<Layout title="Página no encontrada" noindex>
+  <Header />
+  <main class="flex-1 bg-white">
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+      <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-4">Error 404</p>
+      <h1 class="font-serif text-5xl md:text-6xl font-light text-stone-900 leading-[1.02] tracking-tight">
+        Esta página se ha <em class="italic font-normal">salido de la ruta</em>
+      </h1>
+      <p class="mt-6 text-lg text-stone-600 max-w-xl leading-relaxed">
+        Puede que la hayamos movido o que ya no exista. Estas son las secciones más útiles para planificar tu escapada:
+      </p>
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-px bg-stone-200 border border-stone-200">
+        {links.map((l) => (
+          <a href={l.href} class="group bg-white p-6 hover:bg-stone-50 transition-colors">
+            <h2 class="font-serif text-2xl font-light text-stone-900">{l.title}</h2>
+            <p class="mt-2 text-sm text-stone-600">{l.text}</p>
+          </a>
+        ))}
+      </div>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a
+          href={stay22LinkUrl({ campaign: '404' })}
+          target="_blank"
+          rel="sponsored noopener"
+          data-track="affiliate_click"
+          data-track-label="404"
+          class="inline-flex items-center gap-3 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors"
+        >
+          Buscar alojamiento en Xàtiva
+        </a>
+        <span class="text-xs text-stone-500">Enlace de afiliado (Stay22).</span>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

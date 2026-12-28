@@ -1,0 +1,174 @@
+---
+// Guía "Dónde comer en Xàtiva": restaurantes agrupados por zona (según su
+// dirección) y nivel de precio. Sin reseñas propias: valoración pública orientativa.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import HotelRows from '@/components/guides/HotelRows.astro';
+import { XATIVA_POINTS } from '@/lib/hotelCoords';
+import {
+  loadRestaurants,
+  loadPlaces,
+  loadHotels,
+  nearestHotels,
+  RESTAURANT_ZONES,
+  isVegetarian,
+  priceSymbols,
+  formatRating,
+  breadcrumbLd,
+  itemListLd,
+} from '@/lib/guides';
+
+const restaurants = (await loadRestaurants()).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+const dishes = (await loadPlaces()).filter((p) => p.category === 'gastronomia');
+const nearbyHotels = nearestHotels(await loadHotels(), 'toCentre', 4);
+
+const zones = RESTAURANT_ZONES.map((z) => ({ ...z, items: restaurants.filter((r) => r.zone === z.id) })).filter(
+  (z) => z.items.length > 0
+);
+const cheap = restaurants.filter((r) => r.priceLevel === 1 && r.rating != null && r.rating >= 4.3);
+
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Dónde comer en Xàtiva', url: '/donde-comer-en-xativa/' },
+];
+const ordered = zones.flatMap((z) => z.items);
+const jsonLd = [
+  itemListLd('Restaurantes en Xàtiva por zona', ordered.map((r) => ({ name: r.name, url: r.url }))),
+  breadcrumbLd(crumbs),
+];
+---
+
+<Layout
+  title="Dónde comer en Xàtiva: restaurantes por zona y precio"
+  description="Restaurantes de Xàtiva por zona: Plaça del Mercat, Albereda, Selgas y subida al castillo, con valoración orientativa, precio y opciones para comer barato."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <main class="flex-1 bg-white">
+    <Breadcrumbs items={crumbs} />
+    <GuideHero
+      eyebrow="Guía · Gastronomía"
+      title="Dónde comer en"
+      emphasis="Xàtiva"
+      intro={`${restaurants.length} restaurantes de la ciudad ordenados por zona, con su valoración orientativa y nivel de precio cuando lo conocemos.`}
+    >
+      <nav class="mt-6 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold">
+        <a href="/almuerzos-ciclistas-xativa/" class="px-3 py-2 border border-stone-900 bg-stone-900 text-white hover:bg-stone-700">Almuerzos ciclistas</a>
+        {zones.map((z) => <a href={`#${z.id}`} class="px-3 py-2 border border-stone-300 text-stone-700 hover:border-stone-900">{z.title}</a>)}
+        {cheap.length > 0 && <a href="#barato" class="px-3 py-2 border border-stone-300 text-stone-700 hover:border-stone-900">Comer barato</a>}
+      </nav>
+    </GuideHero>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {zones.map((z, zi) => (
+        <section id={z.id} class="py-14 md:py-16 border-b border-stone-200 scroll-mt-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4">
+              <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">
+                Zona · {String(zi + 1).padStart(2, '0')}
+              </p>
+              <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">{z.title}</h2>
+              <p class="mt-4 text-stone-600 leading-relaxed">{z.text}</p>
+            </div>
+            <ul class="lg:col-span-8 divide-y divide-stone-200 border-y border-stone-200">
+              {z.items.map((r) => (
+                <li class="py-5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
+                  <div class="flex-1 min-w-0">
+                    <a href={r.url} class="font-serif text-xl md:text-2xl font-light text-stone-900 leading-tight hover:text-stone-600 transition-colors">{r.name}</a>
+                    {isVegetarian(r) && <p class="mt-1 text-xs uppercase tracking-[0.2em] text-stone-500">Cocina vegetariana y vegana</p>}
+                    {r.address && <p class="mt-1 text-sm text-stone-500">{r.address.replace(/, 46800 X[aà]tiva.*$/i, '')}</p>}
+                  </div>
+                  <p class="shrink-0 text-sm text-stone-600">
+                    {r.rating != null && <span class="font-semibold text-stone-800">{formatRating(r.rating)} / 5</span>}
+                    {r.priceLevel ? <span class="ml-3 tracking-widest text-stone-800" title="Nivel de precio">{priceSymbols(r.priceLevel)}</span> : null}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+
+      {cheap.length > 0 && (
+        <section id="barato" class="py-14 md:py-16 border-b border-stone-200 scroll-mt-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4">
+              <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Precio · €</p>
+              <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Para comer barato</h2>
+              <p class="mt-4 text-stone-600 leading-relaxed">Restaurantes con el nivel de precio más bajo (€) y una valoración pública de 4,3 o más.</p>
+            </div>
+            <ul class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-px bg-stone-200 border border-stone-200">
+              {cheap.map((r) => (
+                <li class="bg-white p-5">
+                  <a href={r.url} class="font-serif text-xl font-light text-stone-900 hover:text-stone-600 transition-colors">{r.name}</a>
+                  <p class="mt-1 text-sm text-stone-600">
+                    <span class="font-semibold text-stone-800">{formatRating(r.rating)} / 5</span> · {priceSymbols(r.priceLevel)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <p class="py-6 text-xs text-stone-400 leading-relaxed max-w-3xl">
+        Valoraciones orientativas a partir de datos públicos y nivel de precio aproximado (€ económico, €€ medio, €€€ alto)
+        cuando está disponible. El equipo no ha visitado estos restaurantes: el listado es informativo, no una
+        recomendación personal. Confirma horarios y reservas con cada local.
+      </p>
+    </div>
+
+    {dishes.length > 0 && (
+      <section class="bg-stone-50 border-y border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+          <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Cocina local</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight max-w-2xl">
+            Platos típicos que <em class="italic font-normal">buscar en la carta</em>
+          </h2>
+          <ul class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+            {dishes.map((p) => (
+              <li>
+                <a href={p.url} class="font-serif text-2xl font-light text-stone-900 hover:text-stone-600 transition-colors">{p.title}</a>
+                {p.excerpt && <p class="mt-2 text-sm text-stone-600 leading-relaxed">{p.excerpt}</p>}
+              </li>
+            ))}
+          </ul>
+          <a href="/que-ver-en-xativa/" class="mt-10 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-stone-900 hover:text-stone-600">
+            Qué ver en Xàtiva
+          </a>
+        </div>
+      </section>
+    )}
+
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4">
+          <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Alojamiento</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Dormir cerca de los restaurantes</h2>
+          <p class="mt-4 text-stone-600 leading-relaxed">Alojamientos bien valorados a pocos minutos a pie de la Plaça del Mercat.</p>
+          <a href="/donde-dormir-en-xativa/" class="mt-6 inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+            Guía de dónde dormir
+          </a>
+        </div>
+        <div class="lg:col-span-8">
+          <HotelRows hotels={nearbyHotels} campaign="donde-comer" detail="centre" />
+        </div>
+      </div>
+    </section>
+
+    <Stay22Map
+      variant="editorial"
+      lat={XATIVA_POINTS.centro.lat}
+      lng={XATIVA_POINTS.centro.lng}
+      campaign="donde-comer-mapa"
+      title="Alojamiento en el centro de Xàtiva"
+      intro="Compara precios y disponibilidad cerca de la Plaça del Mercat para tus fechas."
+      height={500}
+    />
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,63 @@
+---
+// Lista editorial de alojamientos con botón "Ver precios" (enlace Allez de Stay22).
+// `detail` decide qué distancia se muestra bajo el nombre.
+import { stay22LinkUrl } from '@/lib/stay22';
+import { approxDistance } from '@/lib/hotelCoords';
+import { formatRating, type GuideHotel } from '@/lib/guides';
+
+interface Props {
+  hotels: GuideHotel[];
+  campaign: string;
+  detail?: 'centre' | 'castle' | 'xativa';
+}
+
+const { hotels, campaign, detail = 'centre' } = Astro.props;
+
+function info(h: GuideHotel): string {
+  const parts: string[] = [];
+  if (detail === 'castle' && h.toCastle != null) parts.push(`a ${approxDistance(h.toCastle)} del castillo`);
+  if (detail === 'centre' && h.toCentre != null) parts.push(`a ${approxDistance(h.toCentre)} de la Plaça del Mercat`);
+  if (detail === 'xativa') {
+    if (h.locality) parts.push(h.locality);
+    if (h.toCentre != null) parts.push(`a ${approxDistance(h.toCentre)} de Xàtiva`);
+  }
+  if (!parts.length && h.address) parts.push(h.address);
+  return parts.join(' · ');
+}
+---
+
+<ul class="divide-y divide-stone-200 border-y border-stone-200">
+  {hotels.map((h) => {
+    const label = `${campaign}-${h.slug}`;
+    return (
+      <li class="py-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+        <div class="flex-1 min-w-0">
+          <a href={h.url} class="font-serif text-xl md:text-2xl font-light text-stone-900 leading-tight hover:text-stone-600 transition-colors">
+            {h.name}
+          </a>
+          <p class="mt-1 text-sm text-stone-500">
+            {h.rating != null && (
+              <span class="font-semibold text-stone-700">{formatRating(h.rating)} / 5 <span class="font-normal text-stone-400">(orientativa)</span> · </span>
+            )}
+            {info(h)}
+          </p>
+        </div>
+        <a
+          href={stay22LinkUrl({ hotelname: h.title, address: h.address, lat: h.coords?.lat, lng: h.coords?.lng, campaign: label })}
+          target="_blank"
+          rel="sponsored noopener"
+          data-track="affiliate_click"
+          data-track-label={label}
+          class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-stone-900 text-stone-900 text-[11px] uppercase tracking-[0.2em] font-semibold hover:bg-stone-900 hover:text-white transition-colors"
+        >
+          Ver precios
+        </a>
+      </li>
+    );
+  })}
+</ul>
+<p class="mt-4 text-xs text-stone-400 leading-relaxed max-w-3xl">
+  Distancias aproximadas en línea recta. Valoraciones orientativas a partir de datos públicos; no hemos
+  visitado estos alojamientos. "Ver precios" es un enlace de afiliado: si reservas, podemos recibir una
+  comisión sin coste para ti.
+</p>

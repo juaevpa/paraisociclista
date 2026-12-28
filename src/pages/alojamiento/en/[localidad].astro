@@ -1,0 +1,99 @@
+---
+// Alojamiento por localidad de la comarca. Solo se generan las localidades con
+// 2 o más alojamientos; Xàtiva queda fuera porque tiene su propia guía.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import HotelRows from '@/components/guides/HotelRows.astro';
+import { approxDistance } from '@/lib/hotelCoords';
+import { loadHotels, centroid, breadcrumbLd, itemListLd, type GuideHotel } from '@/lib/guides';
+
+export async function getStaticPaths() {
+  const hotels = await loadHotels();
+  const groups = new Map<string, { locality: string; hotels: GuideHotel[] }>();
+  for (const h of hotels) {
+    if (!h.locality || !h.localitySlug || h.localitySlug === 'xativa') continue;
+    const g = groups.get(h.localitySlug) ?? { locality: h.locality, hotels: [] };
+    g.hotels.push(h);
+    groups.set(h.localitySlug, g);
+  }
+  return [...groups.entries()]
+    .filter(([, g]) => g.hotels.length >= 2)
+    .map(([slug, g]) => ({ params: { localidad: slug }, props: g }));
+}
+
+const { locality, hotels } = Astro.props as { locality: string; hotels: GuideHotel[] };
+const { localidad } = Astro.params;
+
+const sorted = [...hotels].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+const centre = centroid(hotels.map((h) => h.coords));
+const distances = hotels.map((h) => h.toCentre).filter((d): d is number => d != null);
+const typical = distances.length ? approxDistance(distances.reduce((s, d) => s + d, 0) / distances.length) : null;
+
+const url = `/alojamiento/en/${localidad}/`;
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Alojamiento', url: '/alojamiento/' },
+  { name: 'Cerca de Xàtiva', url: '/alojamiento/comarca/' },
+  { name: locality, url },
+];
+const jsonLd = [
+  itemListLd(`Alojamiento en ${locality}`, sorted.map((h) => ({ name: h.name, url: h.url }))),
+  breadcrumbLd(crumbs),
+];
+const base = `${hotels.length} alojamientos en ${locality} (Valencia), cerca de Xàtiva: distancia a la ciudad, valoración orientativa, mapa y precios para tus fechas.`;
+const description = base.length < 140 ? `${base} Casas rurales y más.` : base;
+---
+
+<Layout
+  title={`Alojamiento en ${locality} (Valencia): dónde dormir cerca de Xàtiva`}
+  description={description}
+  jsonLd={jsonLd}
+>
+  <Header />
+  <main class="flex-1 bg-white">
+    <Breadcrumbs items={crumbs} />
+    <GuideHero
+      eyebrow="Alojamiento · Comarca"
+      title="Alojamiento en"
+      emphasis={locality}
+      intro={`${hotels.length} alojamientos en ${locality}${typical ? `, a ${typical} de Xàtiva en línea recta` : ''}. Una opción si vienes en coche y buscas tranquilidad fuera de la ciudad.`}
+    />
+
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4">
+          <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">{hotels.length} alojamientos</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Dónde dormir en {locality}</h2>
+          <p class="mt-4 text-stone-600 leading-relaxed">
+            Ten en cuenta la distancia hasta Xàtiva si quieres empezar allí las rutas o cenar en el centro.
+          </p>
+          <div class="mt-6 flex flex-col items-start gap-3">
+            <a href="/donde-dormir-en-xativa/" class="inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+              Dónde dormir en Xàtiva
+            </a>
+            <a href="/alojamiento/comarca/" class="text-sm font-semibold text-stone-900 underline underline-offset-4">Más alojamiento en la comarca</a>
+          </div>
+        </div>
+        <div class="lg:col-span-8">
+          <HotelRows hotels={sorted} campaign={`alojamiento-en-${localidad}`} detail="xativa" />
+        </div>
+      </div>
+    </section>
+
+    <Stay22Map
+      variant="editorial"
+      lat={centre?.lat}
+      lng={centre?.lng}
+      address={centre ? undefined : `${locality}, Valencia, España`}
+      campaign={`alojamiento-en-${localidad}-mapa`}
+      title={`Alojamiento en ${locality} en el mapa`}
+      intro="Compara precios y disponibilidad en la zona para tus fechas."
+      height={500}
+    />
+  </main>
+  <Footer />
+</Layout>

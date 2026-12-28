@@ -2,10 +2,14 @@
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
 import { sanityClient, queries } from '@/lib/sanity';
 import { getPostImage, hasPostImage } from '@/lib/postImages';
 import { fixPortableText } from '@/lib/fixPortableText';
 import { toHTML } from '@portabletext/to-html';
+import { plainText } from '@/lib/seo';
+import { fixPost } from '@/lib/corrections';
 
 export async function getStaticPaths() {
   const posts = await sanityClient.fetch(`*[_type == "blogPost"]{ slug }`);
@@ -13,7 +17,7 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const post = await sanityClient.fetch(queries.blogPostBySlug, { slug });
+const post = fixPost(await sanityClient.fetch(queries.blogPostBySlug, { slug }));
 if (!post) return Astro.redirect('/404');
 
 const relatedPosts = await sanityClient.fetch(
@@ -24,9 +28,20 @@ const relatedPosts = await sanityClient.fetch(
 );
 
 const heroImage = hasPostImage(post) ? getPostImage(post, 1920, 1080) : null;
+const seoDescription = post.excerpt || plainText(post.content, 160) || undefined;
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  description: seoDescription,
+  datePublished: post.publishedAt ? new Date(post.publishedAt.replace(' ', 'T')).toISOString() : undefined,
+  image: heroImage ? new URL(heroImage, Astro.site).href : undefined,
+  author: { '@type': 'Organization', name: 'Paraíso Ciclista' },
+  publisher: { '@type': 'Organization', name: 'Paraíso Ciclista' },
+};
 ---
 
-<Layout title={post.title}>
+<Layout title={post.title} description={seoDescription} image={heroImage ?? undefined} type="article" jsonLd={articleLd}>
   <Header />
 
   <main class="flex-1 bg-white">
@@ -41,7 +56,7 @@ const heroImage = hasPostImage(post) ? getPostImage(post, 1920, 1080) : null;
               <ol class="flex items-center gap-2 text-sm text-white/80">
                 <li><a href="/" class="hover:text-white transition-colors">Inicio</a></li>
                 <li class="opacity-60">/</li>
-                <li><a href="/blog" class="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="/blog/" class="hover:text-white transition-colors">Blog</a></li>
               </ol>
             </nav>
             <h1 class="text-3xl md:text-5xl font-black text-white leading-[1.1] drop-shadow-2xl">
@@ -58,7 +73,7 @@ const heroImage = hasPostImage(post) ? getPostImage(post, 1920, 1080) : null;
             <ol class="flex items-center gap-2 text-sm text-white/80">
               <li><a href="/" class="hover:text-white transition-colors">Inicio</a></li>
               <li class="opacity-60">/</li>
-              <li><a href="/blog" class="hover:text-white transition-colors">Blog</a></li>
+              <li><a href="/blog/" class="hover:text-white transition-colors">Blog</a></li>
             </ol>
           </nav>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-semibold uppercase tracking-wider mb-4">
@@ -79,14 +94,38 @@ const heroImage = hasPostImage(post) ? getPostImage(post, 1920, 1080) : null;
         </p>
       )}
 
+      <ShareButtons class="mb-10" title={post.title} />
+
       <div class="post-content" set:html={post.content ? toHTML(fixPortableText(post.content)) : '<p>Contenido no disponible.</p>'}></div>
 
-      <div class="mt-16 pt-8 border-t border-slate-200">
+      <!-- Guías relacionadas: enlazado interno hacia las páginas de entrada -->
+      <nav class="mt-16 border-y border-stone-200 py-8" aria-label="Guías de Xàtiva">
+        <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-4">Planifica tu escapada</p>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base">
+          <li><a href="/rutas/" class="font-semibold text-stone-900 hover:underline">Rutas en bici desde Xàtiva</a></li>
+          <li><a href="/donde-dormir-en-xativa/" class="font-semibold text-stone-900 hover:underline">Dónde dormir en Xàtiva</a></li>
+          <li><a href="/que-ver-en-xativa/" class="font-semibold text-stone-900 hover:underline">Qué ver en Xàtiva</a></li>
+          <li><a href="/donde-comer-en-xativa/" class="font-semibold text-stone-900 hover:underline">Dónde comer en Xàtiva</a></li>
+        </ul>
+      </nav>
+
+      <!-- Dónde dormir (afiliación Stay22) -->
+      <div class="mt-16">
+        <Stay22Map
+          variant="card"
+          campaign={`blog-${slug}`}
+          title="¿Vienes a pedalear a Xàtiva?"
+          intro="Alojamientos en Xàtiva y la comarca para tu escapada ciclista. Compara precios y disponibilidad desde el mapa."
+          height={440}
+        />
+      </div>
+
+      <div class="mt-10 pt-8 border-t border-slate-200">
         <a
-          href="/blog"
+          href="/blog/"
           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold transition-colors"
         >
-          ← Volver al blog
+          Volver al blog
         </a>
       </div>
     </article>
@@ -99,7 +138,7 @@ const heroImage = hasPostImage(post) ? getPostImage(post, 1920, 1080) : null;
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             {relatedPosts.map((rp: any) => (
               <a
-                href={`/blog/${rp.slug.current}`}
+                href={`/blog/${rp.slug.current}/`}
                 class="group bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all"
               >
                 <div class="aspect-video overflow-hidden bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center">

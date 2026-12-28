@@ -1,0 +1,82 @@
+---
+// Plantilla de guía de texto: cabecera, contenido (slot), bloque de reserva y fuentes.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import BookingButton from '@/components/BookingButton.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import { breadcrumbLd, faqLd, type Crumb } from '@/lib/guides';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs: Crumb[];
+  eyebrow: string;
+  h1: string;
+  emphasis?: string;
+  intro: string;
+  campaign: string;
+  sources: { label: string; url: string }[];
+  checked: string;
+  faqs?: { q: string; a: string }[];
+  lang?: 'es' | 'en';
+}
+
+const { title, description, crumbs, eyebrow, h1, emphasis, intro, campaign, sources, checked, faqs = [], lang = 'es' } = Astro.props;
+const t = lang === 'en'
+  ? { faq: 'Common questions', stay: 'Where to stay', stayText: 'Stay in the old town and you can roll out from the door, with the station within walking distance. Ask the hotel where you can keep your bike before booking.', button: 'See places to stay in Xàtiva', guide: 'Guide to areas (in Spanish)', sources: 'Sources', checked: 'Checked on' }
+  : { faq: 'Preguntas frecuentes', stay: 'Dónde dormir', stayText: 'En el centro de Xàtiva sales pedaleando desde la puerta y tienes la estación a un paseo. Pregunta antes de reservar dónde podrás guardar la bici.', button: 'Ver alojamiento en Xàtiva', guide: 'Guía de dónde dormir por zonas', sources: 'Fuentes', checked: 'Datos comprobados el' };
+---
+
+<Layout title={title} description={description} lang={lang} jsonLd={[breadcrumbLd(crumbs), ...(faqs.length ? [faqLd(faqs)] : [])]}>
+  <Header />
+  <main class="flex-1 bg-white" lang={lang}>
+    <Breadcrumbs items={crumbs} />
+    <GuideHero eyebrow={eyebrow} title={h1} emphasis={emphasis} intro={intro} />
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div class="lg:col-span-8 min-w-0 guide-text">
+        <slot />
+
+        {faqs.length > 0 && (
+          <>
+            <h2>{t.faq}</h2>
+            {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+          </>
+        )}
+
+        <div class="mt-14 pt-6 border-t border-stone-200 text-sm text-stone-500">
+          <p class="!mb-2 !text-sm !text-stone-500">{t.sources}. {t.checked} {checked}.</p>
+          <ul class="!text-sm">
+            {sources.map((s) => (<li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>))}
+          </ul>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4">
+        <div class="lg:sticky lg:top-24 bg-stone-50 border border-stone-200 p-6 md:p-8">
+          <h2 class="font-serif text-2xl font-light text-stone-900">{t.stay}</h2>
+          <p class="mt-3 mb-6 text-stone-600 leading-relaxed">{t.stayText}</p>
+          <BookingButton campaign={campaign} label={t.button} address="Xàtiva, Valencia, España" lang={lang} />
+          <a href="/donde-dormir-en-xativa/" class="mt-5 inline-block text-sm font-semibold text-stone-900 underline underline-offset-4">{t.guide}</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style is:global>
+  .guide-text h2 { font-family: Fraunces, Georgia, serif; font-weight: 300; font-size: 1.875rem; line-height: 1.2; color: #1c1917; margin: 3rem 0 1rem; }
+  .guide-text > h2:first-child { margin-top: 0; }
+  .guide-text h3 { font-weight: 700; font-size: 1.125rem; color: #1c1917; margin: 1.75rem 0 .5rem; }
+  .guide-text p, .guide-text ul { color: #57534e; line-height: 1.75; margin-bottom: 1rem; max-width: 68ch; }
+  .guide-text ul { list-style: disc; padding-left: 1.25rem; }
+  .guide-text li { margin-bottom: .4rem; }
+  .guide-text a { color: #1c1917; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .guide-text .table-wrap { overflow-x: auto; margin: 1.5rem 0; }
+  .guide-text table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: .9375rem; }
+  .guide-text th { text-align: left; font-size: .6875rem; text-transform: uppercase; letter-spacing: .15em; color: #78716c; padding: .75rem 1rem .75rem 0; border-bottom: 1px solid #1c1917; }
+  .guide-text td { padding: .875rem 1rem .875rem 0; border-bottom: 1px solid #e7e5e4; color: #44403c; vertical-align: top; }
+</style>

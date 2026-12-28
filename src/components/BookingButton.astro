@@ -1,0 +1,43 @@
+---
+// Botón de reserva con enlace de afiliado directo de Stay22 (Allez).
+// Lleva `rel="sponsored"` (enlace comercial, como pide Google) y se mide en GA4
+// como evento `affiliate_click` (ver script de clics en Layout.astro).
+import { stay22LinkUrl, type Stay22LinkOptions } from '@/lib/stay22';
+
+interface Props extends Stay22LinkOptions {
+  label?: string;
+  /** Muestra la nota de afiliación bajo el botón. */
+  disclosure?: boolean;
+  class?: string;
+  id?: string;
+}
+
+const {
+  label = 'Ver precios y disponibilidad',
+  disclosure = true,
+  class: className = '',
+  id,
+  ...link
+} = Astro.props;
+---
+
+<div class={className} id={id}>
+  <a
+    href={stay22LinkUrl(link)}
+    target="_blank"
+    rel="sponsored noopener"
+    data-track="affiliate_click"
+    data-track-label={link.campaign}
+    class="flex items-center justify-center gap-2 w-full px-5 py-3.5 bg-stone-900 text-white font-semibold rounded-xl shadow-sm hover:bg-stone-700 transition-colors"
+  >
+    {label}
+
+  </a>
+  {disclosure && (
+    <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+      {link.lang === 'en'
+        ? 'Affiliate link: if you book, we may earn a commission at no extra cost to you.'
+        : 'Enlace de afiliado: si reservas, podemos recibir una comisión sin coste para ti.'}
+    </p>
+  )}
+</div>

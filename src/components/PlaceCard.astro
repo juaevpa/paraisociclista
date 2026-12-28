@@ -18,7 +18,7 @@ const baseUrl = type === 'restaurant' ? '/restaurantes' : '/alojamiento';
 const label = type === 'restaurant' ? 'Restaurante' : 'Alojamiento';
 ---
 
-<a href={`${baseUrl}/${place.slug.current}`} class="group flex flex-col">
+<a href={`${baseUrl}/${place.slug.current}/`} class="group flex flex-col">
   <div class="relative aspect-square overflow-hidden bg-stone-100 mb-3">
     {place.mainImage ? (
       <img

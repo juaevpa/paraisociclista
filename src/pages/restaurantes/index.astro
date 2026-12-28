@@ -7,7 +7,7 @@ import { sanityClient, queries, urlFor } from '@/lib/sanity';
 const restaurants = await sanityClient.fetch(queries.allRestaurants);
 ---
 
-<Layout title="Restaurantes · Paraíso Ciclista" description="Los mejores restaurantes, bares y obradores históricos de Xàtiva y comarca.">
+<Layout title="Dónde comer en Xàtiva: restaurantes y bares · Paraíso Ciclista" description="Los mejores restaurantes, bares y obradores históricos de Xàtiva y comarca.">
   <Header />
 
   <main class="flex-1 bg-white">
@@ -41,7 +41,7 @@ const restaurants = await sanityClient.fetch(queries.allRestaurants);
         {restaurants.map((r: any, idx: number) => {
           const num = String(idx + 1).padStart(2, '0');
           return (
-            <a href={`/restaurantes/${r.slug.current}`} class="group block">
+            <a href={`/restaurantes/${r.slug.current}/`} class="group block">
               <div class="relative aspect-[5/4] overflow-hidden bg-stone-100 mb-4">
                 {r.mainImage ? (
                   <img

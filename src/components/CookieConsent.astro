@@ -5,6 +5,8 @@
 //  - Al "Aceptar" se llama a gtag('consent','update', ...granted) y se
 //    guarda la decisión en localStorage ('pc-consent' = granted | denied).
 //  - Al "Rechazar" se mantiene denegado y se guarda la decisión.
+//  - Los mapas de Stay22 (Stay22Map.astro) leen la misma clave: no se cargan
+//    sin consentimiento y escuchan el evento 'pc-consent-change'.
 // El botón "Configurar cookies" del Footer reabre el banner vía
 // window.pcOpenCookieSettings().
 ---
@@ -23,11 +25,11 @@
       </p>
       <p class="text-sm leading-relaxed text-stone-300">
         Usamos cookies propias (técnicas, necesarias) y de terceros
-        (<strong class="text-stone-100">Google Analytics</strong> y el mapa de
-        <strong class="text-stone-100">Stay22</strong>) para medir el uso de la web y
-        mostrar alojamiento. Las analíticas y de terceros solo se activan si las aceptas.
+        (<strong class="text-stone-100">Google Analytics</strong> y los mapas de
+        <strong class="text-stone-100">Stay22</strong> y <strong class="text-stone-100">Wikiloc</strong>) para medir el uso
+        de la web y mostrar alojamiento y rutas. Las analíticas y de terceros solo se activan si las aceptas.
         Puedes aceptarlas, rechazarlas o leer más en nuestra
-        <a href="/cookies" class="underline underline-offset-2 hover:text-white">Política de cookies</a>.
+        <a href="/cookies/" class="underline underline-offset-2 hover:text-white">Política de cookies</a>.
       </p>
 
       <div class="mt-5 flex flex-col sm:flex-row gap-3 sm:items-center">
@@ -44,7 +46,7 @@
           Rechazar
         </button>
         <a
-          href="/cookies"
+          href="/cookies/"
           class="order-3 text-xs text-stone-500 hover:text-stone-300 transition-colors sm:ml-auto"
         >
           Más información
@@ -101,14 +103,21 @@
     }
 
     document.getElementById('cookie-accept').addEventListener('click', function () {
+      var first = read() !== 'granted';
       grant();
+      // La página vista inicial se envió sin consentimiento y GA4 no la cuenta: se repite.
+      if (first) gtagSafe('event', 'page_view');
       save('granted');
       hide();
+      // Avisa a los mapas de Stay22 (Stay22Map.astro) para que se carguen.
+      document.dispatchEvent(new CustomEvent('pc-consent-change', { detail: 'granted' }));
     });
 
     document.getElementById('cookie-reject').addEventListener('click', function () {
       deny();
       save('denied');
+      // Retira también el permiso dado solo a los mapas; deja de cargarlos desde la próxima página.
+      try { localStorage.removeItem('pc-maps'); } catch (e) {}
       hide();
     });
 

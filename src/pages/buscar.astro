@@ -25,11 +25,16 @@ const query = Astro.url.searchParams.get('q') || '';
 let routes: any[] = [];
 let restaurants: any[] = [];
 let hotels: any[] = [];
+let places: any[] = [];
+let posts: any[] = [];
 
 if (query.length >= 2) {
-  const allResults = await sanityClient.fetch(`*[_type in ["route", "restaurant", "hotel"]] {
-    _id, _type, title, slug, mainImage, 
-    distance, difficulty,
+  const allResults = await sanityClient.fetch(`*[_type in ["route", "restaurant", "hotel", "explorePlace", "blogPost"] && defined(slug.current)] {
+    _id, _type, title, slug, mainImage, excerpt,
+    distance, elevation, duration, description,
+    difficulty->{ title, "slug": slug.current, color },
+    routeType->{ title, "slug": slug.current, icon },
+    "category": category->slug.current,
     rating, priceLevel, address
   }`);
   
@@ -37,20 +42,30 @@ if (query.length >= 2) {
   const normalizedQuery = normalizeText(query);
   
   // Filtrar resultados comparando textos normalizados
-  const filtered = (allResults || []).filter((item: any) => {
-    const normalizedTitle = normalizeText(item.title || '');
-    return normalizedTitle.includes(normalizedQuery);
+  // Rutas y lugares también por su texto ("Coll de Rates" no está en ningún título).
+  const filtered = (allResults || []).map(fixRoute).filter((item: any) => {
+    if (HIDDEN_HOTELS.has(item.slug.current)) return false;
+    const body = ['route', 'explorePlace'].includes(item._type) ? plainText(item.description, 5000) : '';
+    return normalizeText([item.title, item.excerpt, item.address, body].filter(Boolean).join(' ')).includes(normalizedQuery);
   });
   
   routes = filtered.filter((r: any) => r._type === 'route');
   restaurants = filtered.filter((r: any) => r._type === 'restaurant');
   hotels = filtered.filter((r: any) => r._type === 'hotel');
+  places = filtered.filter((r: any) => r._type === 'explorePlace' && r.category);
+  posts = filtered.filter((r: any) => r._type === 'blogPost');
 }
 
-const totalResults = routes.length + restaurants.length + hotels.length;
+const totalResults = routes.length + restaurants.length + hotels.length + places.length + posts.length;
+// Búsquedas con intención de alojamiento: se ofrece la guía y un enlace de reserva arriba.
+const lodgingIntent = /dorm|hotel|hostal|aloj|casa rural|apartament|habitaci|hostel|albergue/i.test(normalizeText(query));
+import { stay22LinkUrl } from '@/lib/stay22';
+import { fixRoute } from '@/lib/corrections';
+import { HIDDEN_HOTELS } from '@/lib/hotelCoords';
+import { plainText } from '@/lib/seo';
 ---
 
-<Layout title={query ? `Buscar: ${query}` : 'Buscar'}>
+<Layout title={query ? `Buscar: ${query}` : 'Buscar'} noindex>
   <Header />
   
   <main class="flex-1">
@@ -58,7 +73,7 @@ const totalResults = routes.length + restaurants.length + hotels.length;
       <div class="max-w-4xl mx-auto px-4">
         <h1 class="text-3xl font-bold text-center mb-8">🔍 Buscar</h1>
         
-        <form action="/buscar" method="GET" class="relative">
+        <form action="/buscar/" method="GET" class="relative">
           <input 
             type="text" 
             name="q" 
@@ -77,6 +92,21 @@ const totalResults = routes.length + restaurants.length + hotels.length;
     </section>
     
     <div class="max-w-7xl mx-auto px-4 py-12">
+      {lodgingIntent && (
+        <div class="mb-10 bg-stone-900 text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center gap-4">
+          <p class="flex-1 font-serif text-xl font-light">¿Buscas dónde dormir? Mira la <a href="/donde-dormir-en-xativa/" class="underline underline-offset-4">guía por zonas</a> o compara precios directamente.</p>
+          <a
+            href={stay22LinkUrl({ campaign: 'buscar' })}
+            target="_blank"
+            rel="sponsored noopener"
+            data-track="affiliate_click"
+            data-track-label="buscar"
+            class="shrink-0 inline-flex items-center gap-2 px-5 py-3 bg-white text-stone-900 font-semibold rounded-xl hover:bg-stone-200 transition-colors"
+          >
+            Ver alojamientos
+          </a>
+        </div>
+      )}
       {query.length < 2 ? (
         <div class="text-center py-12">
           <span class="text-6xl">🔍</span>
@@ -97,6 +127,23 @@ const totalResults = routes.length + restaurants.length + hotels.length;
             </section>
           )}
           
+          {[
+            { title: 'Lugares', items: places.map((p: any) => ({ ...p, href: `/explorar/${p.category}/${p.slug.current}/` })) },
+            { title: 'Artículos', items: posts.map((p: any) => ({ ...p, href: `/blog/${p.slug.current}/` })) },
+          ].filter((g) => g.items.length > 0).map((g) => (
+            <section class="mb-12">
+              <h2 class="text-2xl font-bold mb-6">{g.title} ({g.items.length})</h2>
+              <ul class="divide-y divide-stone-200 border-y border-stone-200">
+                {g.items.map((it: any) => (
+                  <li class="py-4">
+                    <a href={it.href} class="font-serif text-xl text-stone-900 hover:text-stone-600">{it.title}</a>
+                    {it.excerpt && <p class="mt-1 text-sm text-stone-600">{it.excerpt}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
           {restaurants.length > 0 && (
             <section class="mb-12">
               <h2 class="text-2xl font-bold mb-6">🍽️ Restaurantes ({restaurants.length})</h2>

@@ -1,0 +1,77 @@
+---
+// Plantilla de listados de rutas (por dificultad o por tipo).
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import BookingButton from '@/components/BookingButton.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import RouteRows from '@/components/guides/RouteRows.astro';
+import { breadcrumbLd, itemListLd, DIFFICULTY_LEVELS, type Crumb, type GuideRoute } from '@/lib/guides';
+
+interface Props {
+  routes: GuideRoute[];
+  crumbs: Crumb[];
+  title: string;
+  description: string;
+  eyebrow: string;
+  h1: string;
+  emphasis?: string;
+  intro: string;
+  campaign: string;
+  /** Nivel actual, para no enlazarse a sí mismo. */
+  current?: string;
+}
+
+const { routes, crumbs, title, description, eyebrow, h1, emphasis, intro, campaign, current } = Astro.props;
+const jsonLd = [
+  itemListLd(crumbs[crumbs.length - 1].name, routes.map((r) => ({ name: r.title, url: r.url }))),
+  breadcrumbLd(crumbs),
+];
+const levels = Object.entries(DIFFICULTY_LEVELS).filter(([slug]) => slug !== current);
+---
+
+<Layout title={title} description={description} jsonLd={jsonLd}>
+  <Header />
+  <main class="flex-1 bg-white">
+    <Breadcrumbs items={crumbs} />
+    <GuideHero eyebrow={eyebrow} title={h1} emphasis={emphasis} intro={intro} />
+
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+      <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-6">
+        {routes.length} {routes.length === 1 ? 'ruta' : 'rutas'}
+      </p>
+      <RouteRows routes={routes} />
+
+      <nav class="mt-12 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold" aria-label="Otras selecciones de rutas">
+        <a href="/rutas/" class="px-3 py-2 border border-stone-900 bg-stone-900 text-white hover:bg-stone-700">Todas las rutas</a>
+        {levels.map(([slug, l]) => (
+          <a href={`/rutas/dificultad/${slug}/`} class="px-3 py-2 border border-stone-300 text-stone-700 hover:border-stone-900">Rutas {l.plural}</a>
+        ))}
+        {current !== 'carretera' && <a href="/rutas/carretera/" class="px-3 py-2 border border-stone-300 text-stone-700 hover:border-stone-900">Carretera</a>}
+      </nav>
+    </section>
+
+    <section class="bg-stone-50 border-y border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7">
+          <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Alojamiento</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">
+            Dónde dormir para salir <em class="italic font-normal">desde Xàtiva</em>
+          </h2>
+          <p class="mt-4 text-stone-600 leading-relaxed">
+            Xàtiva es el punto de partida de la mayoría de estas rutas. Dormir en el centro te deja la salida cerca
+            y la estación de tren a un paseo. Pregunta antes de reservar dónde podrás guardar la bici.
+          </p>
+          <a href="/donde-dormir-en-xativa/" class="mt-6 inline-block text-sm font-semibold text-stone-900 underline underline-offset-4">
+            Guía de dónde dormir en Xàtiva
+          </a>
+        </div>
+        <div class="lg:col-span-5">
+          <BookingButton campaign={campaign} label="Ver alojamiento en Xàtiva" address="Xàtiva, Valencia, España" />
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,86 @@
+---
+// Compartir por WhatsApp / redes / copiar enlace. Sin scripts de terceros ni cookies.
+// En móvil usa el menú nativo de compartir (navigator.share) si existe.
+// Cada clic se mide en GA4 como evento `share` (script de clics de Layout.astro).
+interface Props {
+  title: string;
+  /** Texto que acompaña al enlace en WhatsApp. Por defecto, el título. */
+  text?: string;
+  class?: string;
+}
+
+const { title, text, class: className = '' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site ?? 'https://paraisociclista.com').href;
+const message = `${text ?? title} ${url}`;
+const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+---
+
+<div class={`flex flex-wrap items-center gap-2 ${className}`} data-share data-share-title={title} data-share-url={url}>
+  <span class="text-[11px] uppercase tracking-[0.2em] font-semibold text-stone-500 mr-1">Compartir</span>
+  <a
+    href={waUrl}
+    target="_blank"
+    rel="noopener"
+    data-track="share"
+    data-track-label="whatsapp"
+    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-300 text-sm font-semibold text-stone-800 hover:bg-stone-100 transition-colors"
+  >
+    WhatsApp
+  </a>
+  <button
+    type="button"
+    data-share-copy
+    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-300 text-sm font-semibold text-stone-800 hover:bg-stone-100 transition-colors"
+  >
+    Copiar enlace
+  </button>
+  <button
+    type="button"
+    data-share-native
+    hidden
+    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-300 text-sm font-semibold text-stone-800 hover:bg-stone-100 transition-colors"
+  >
+    Más opciones
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    if (window.pcShareInit) return;
+    window.pcShareInit = true;
+    function track(label) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'share', { link_label: label, page_path: location.pathname });
+      }
+    }
+    function init() {
+      if (navigator.share) {
+        document.querySelectorAll('[data-share-native]').forEach(function (b) { b.hidden = false; });
+      }
+      document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        var copy = t.closest('[data-share-copy]');
+        var nat = t.closest('[data-share-native]');
+        if (!copy && !nat) return;
+        var box = (copy || nat).closest('[data-share]');
+        var url = box.getAttribute('data-share-url');
+        var title = box.getAttribute('data-share-title');
+        if (copy) {
+          var done = function () {
+            var old = copy.textContent;
+            copy.textContent = 'Enlace copiado';
+            setTimeout(function () { copy.textContent = old; }, 2000);
+          };
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () {});
+          track('copy');
+        } else {
+          navigator.share({ title: title, url: url }).catch(function () {});
+          track('native');
+        }
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+</script>

@@ -1,0 +1,26 @@
+---
+// Rutas de carretera. Página estática: tiene prioridad sobre rutas/[slug].astro
+// (ninguna ruta usa el slug "carretera").
+import RoutesGuide from '@/components/guides/RoutesGuide.astro';
+import { loadRoutes } from '@/lib/guides';
+
+const routes = (await loadRoutes()).filter((r) => r.routeType === 'carretera');
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Rutas', url: '/rutas/' },
+  { name: 'Rutas de carretera', url: '/rutas/carretera/' },
+];
+---
+
+<RoutesGuide
+  routes={routes}
+  crumbs={crumbs}
+  title="Rutas ciclistas de carretera desde Xàtiva"
+  description="Rutas ciclistas de carretera con salida desde Xàtiva hacia el Mondúver, la Canal de Navarrés o València: distancia, dificultad y descripción de cada una."
+  eyebrow="Rutas · Carretera"
+  h1="Rutas de carretera"
+  emphasis="desde Xàtiva"
+  intro="Recorridos en bici de carretera con salida en Xàtiva, de la vuelta por la Canal de Navarrés a las salidas largas hacia la costa o València."
+  campaign="rutas-carretera"
+  current="carretera"
+/>

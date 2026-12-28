@@ -1,0 +1,165 @@
+---
+// Página de alojamiento por tipo dentro de Xàtiva (hoteles / apartamentos):
+// tabla de distancias calculadas y FAQ derivadas de los mismos datos.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import { stay22LinkUrl } from '@/lib/stay22';
+import { approxDistance, XATIVA_POINTS } from '@/lib/hotelCoords';
+import { loadHotels, breadcrumbLd, itemListLd, faqLd, formatRating, type HotelKind } from '@/lib/guides';
+
+interface Props {
+  kind: HotelKind;
+  path: string;
+  crumb: string;
+  title: string;
+  description: string;
+  h1: string;
+  emphasis: string;
+  intro: string;
+  /** "el hotel" / "el apartamento" para las FAQ. */
+  singular: string;
+  plural: string;
+}
+
+const { kind, path, crumb, title, description, h1, emphasis, intro, singular, plural } = Astro.props;
+
+const hotels = (await loadHotels())
+  .filter((h) => h.kind === kind && h.inTown && h.toCentre != null)
+  .sort((a, b) => (a.toCentre as number) - (b.toCentre as number));
+
+const closest = (key: 'toStation' | 'toCastle') =>
+  [...hotels].filter((h) => h[key] != null).sort((a, b) => (a[key] as number) - (b[key] as number))[0];
+const nearStation = closest('toStation');
+const nearCastle = closest('toCastle');
+const rated = hotels.filter((h) => h.rating != null).sort((a, b) => (b.rating as number) - (a.rating as number));
+const best = rated[0];
+const tiedBest = best ? rated.filter((h) => h.rating === best.rating) : [];
+
+const faqs = [
+  nearStation && {
+    q: `¿Qué ${singular} de Xàtiva está más cerca de la estación de tren?`,
+    a: `${nearStation.name}, a ${approxDistance(nearStation.toStation as number)} en línea recta de la estación, según la dirección publicada. Si llegas en tren con la bici, es la opción con menos recorrido hasta la puerta.`,
+  },
+  nearCastle && {
+    q: `¿Y cuál está más cerca del castillo?`,
+    a: `${nearCastle.name}, a ${approxDistance(nearCastle.toCastle as number)} en línea recta del castillo. Ten en cuenta que la subida al castillo es empinada, aunque la distancia sea corta.`,
+  },
+  best && {
+    q: `¿Cuál tiene mejor valoración?`,
+    a: `${tiedBest.map((h) => h.name).join(' y ')}, con ${formatRating(best.rating)} sobre 5 en valoraciones públicas. Es un dato orientativo: el equipo no se ha alojado en ${plural}.`,
+  },
+].filter(Boolean) as { q: string; a: string }[];
+
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Alojamiento', url: '/alojamiento/' },
+  { name: crumb, url: path },
+];
+const jsonLd = [
+  itemListLd(crumb, hotels.map((h) => ({ name: h.name, url: h.url }))),
+  faqLd(faqs),
+  breadcrumbLd(crumbs),
+];
+const campaign = path.replace(/^\/alojamiento\/|\/$/g, '');
+---
+
+<Layout title={title} description={description} jsonLd={jsonLd}>
+  <Header />
+  <main class="flex-1 bg-white">
+    <Breadcrumbs items={crumbs} />
+    <GuideHero eyebrow="Alojamiento · Xàtiva" title={h1} emphasis={emphasis} intro={intro} />
+
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+      <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">{hotels.length} en la ciudad</p>
+      <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Ubicación y distancias</h2>
+
+      <div class="mt-8 overflow-x-auto border-y border-stone-200">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr class="text-[11px] uppercase tracking-[0.2em] text-stone-500 border-b border-stone-200">
+              <th scope="col" class="py-3 pr-4 font-semibold">Alojamiento</th>
+              <th scope="col" class="py-3 px-4 font-semibold">Plaça del Mercat</th>
+              <th scope="col" class="py-3 px-4 font-semibold">Estación</th>
+              <th scope="col" class="py-3 px-4 font-semibold">Castillo</th>
+              <th scope="col" class="py-3 px-4 font-semibold">Valoración*</th>
+              <th scope="col" class="py-3 pl-4"><span class="sr-only">Reservar</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200">
+            {hotels.map((h) => {
+              const label = `${campaign}-${h.slug}`;
+              return (
+                <tr>
+                  <th scope="row" class="py-4 pr-4 font-normal">
+                    <a href={h.url} class="font-serif text-lg md:text-xl font-light text-stone-900 hover:text-stone-600 transition-colors">{h.name}</a>
+                  </th>
+                  <td class="py-4 px-4 text-stone-600 whitespace-nowrap">{h.toCentre != null ? approxDistance(h.toCentre) : '—'}</td>
+                  <td class="py-4 px-4 text-stone-600 whitespace-nowrap">{h.toStation != null ? approxDistance(h.toStation) : '—'}</td>
+                  <td class="py-4 px-4 text-stone-600 whitespace-nowrap">{h.toCastle != null ? approxDistance(h.toCastle) : '—'}</td>
+                  <td class="py-4 px-4 text-stone-800 font-semibold whitespace-nowrap">{h.rating != null ? `${formatRating(h.rating)} / 5` : 'Sin datos'}</td>
+                  <td class="py-4 pl-4 text-right">
+                    <a
+                      href={stay22LinkUrl({ hotelname: h.title, address: h.address, lat: h.coords?.lat, lng: h.coords?.lng, campaign: label })}
+                      target="_blank"
+                      rel="sponsored noopener"
+                      data-track="affiliate_click"
+                      data-track-label={label}
+                      class="inline-flex items-center gap-2 px-4 py-2.5 border border-stone-900 text-stone-900 text-[11px] uppercase tracking-[0.2em] font-semibold hover:bg-stone-900 hover:text-white transition-colors whitespace-nowrap"
+                    >
+                      Ver precios
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-xs text-stone-400 leading-relaxed max-w-3xl">
+        Distancias aproximadas en línea recta a partir de la dirección. *Valoración orientativa a partir de datos
+        públicos; no hemos visitado estos alojamientos. "Ver precios" es un enlace de afiliado: si reservas, podemos
+        recibir una comisión sin coste para ti.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/donde-dormir-en-xativa/" class="inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+          Guía de dónde dormir
+        </a>
+        <a href="/alojamiento/cerca-del-castillo-de-xativa/" class="inline-flex items-center gap-2 px-5 py-3 bg-white text-stone-900 border border-stone-300 text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-100 transition-colors">
+          Cerca del castillo
+        </a>
+      </div>
+    </section>
+
+    {faqs.length > 0 && (
+      <section class="bg-stone-50 border-y border-stone-200">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+          <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Dudas habituales</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Preguntas frecuentes</h2>
+          <dl class="mt-10 divide-y divide-stone-200 border-y border-stone-200">
+            {faqs.map((f) => (
+              <div class="py-6">
+                <dt class="font-serif text-xl font-light text-stone-900">{f.q}</dt>
+                <dd class="mt-2 text-stone-600 leading-relaxed">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )}
+
+    <Stay22Map
+      variant="editorial"
+      lat={XATIVA_POINTS.centro.lat}
+      lng={XATIVA_POINTS.centro.lng}
+      campaign={`${campaign}-mapa`}
+      title={`${crumb} en el mapa`}
+      intro="Compara precios y disponibilidad en Xàtiva para tus fechas."
+      height={500}
+    />
+  </main>
+  <Footer />
+</Layout>

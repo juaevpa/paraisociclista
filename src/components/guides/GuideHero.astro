@@ -1,0 +1,29 @@
+---
+// Cabecera editorial de las guías (mismo patrón que donde-dormir-en-xativa).
+interface Props {
+  eyebrow: string;
+  title: string;
+  /** Parte final del H1 en cursiva (opcional). */
+  emphasis?: string;
+  intro?: string;
+}
+
+const { eyebrow, title, emphasis, intro } = Astro.props;
+---
+
+<section class="border-b border-stone-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+      <div class="lg:col-span-8">
+        <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-4">{eyebrow}</p>
+        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-light text-stone-900 leading-[1.05] tracking-tight">
+          {title}{emphasis && <> <em class="italic font-normal">{emphasis}</em></>}
+        </h1>
+      </div>
+      <div class="lg:col-span-4 lg:pl-8 lg:border-l border-stone-200">
+        {intro && <p class="text-base md:text-lg text-stone-600 leading-relaxed">{intro}</p>}
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

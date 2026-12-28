@@ -1,0 +1,25 @@
+---
+// Migas de pan visibles (el JSON-LD equivalente lo genera breadcrumbLd()).
+import type { Crumb } from '@/lib/guides';
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Migas de pan" class="border-b border-stone-200">
+  <ol class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
+    {items.map((item, i) => (
+      <li class="flex items-center gap-2">
+        {i > 0 && <span aria-hidden="true" class="text-stone-300">/</span>}
+        {i < items.length - 1 ? (
+          <a href={item.url} class="hover:text-stone-900 transition-colors">{item.name}</a>
+        ) : (
+          <span aria-current="page" class="text-stone-700">{item.name}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

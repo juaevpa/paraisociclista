@@ -1,4 +1,5 @@
 ---
+import { fixWebsite } from '@/lib/corrections';
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
@@ -6,6 +7,9 @@ import Stay22Map from '@/components/Stay22Map.astro';
 import { sanityClient, queries, urlFor } from '@/lib/sanity';
 import { fixPortableText } from '@/lib/fixPortableText';
 import { toHTML } from '@portabletext/to-html';
+import { plainText, displayName, breadcrumbLd } from '@/lib/seo';
+import BookingButton from '@/components/BookingButton.astro';
+import { rankHotels, hotelLocation, distanceMeters, approxDistance } from '@/lib/hotelCoords';
 
 export async function getStaticPaths() {
   const restaurants = await sanityClient.fetch(`*[_type == "restaurant"]{ slug }`);
@@ -15,14 +19,46 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const restaurant = await sanityClient.fetch(queries.restaurantBySlug, { slug });
+const restaurant = fixWebsite(await sanityClient.fetch(queries.restaurantBySlug, { slug }));
 
 if (!restaurant) {
   return Astro.redirect('/404');
 }
+
+const name = displayName(restaurant.title);
+const hotels = await sanityClient.fetch(`*[_type == "hotel"] { title, slug, rating, address, location }`);
+const nearbyHotels = restaurant.location
+  ? rankHotels(hotels)
+      .map((h: any) => ({ h, c: hotelLocation(h) }))
+      .filter((x: any) => x.c)
+      .map((x: any) => ({ ...x.h, d: distanceMeters(restaurant.location, x.c) }))
+      .filter((h: any) => h.d < 1500)
+      .sort((a: any, b: any) => a.d - b.d)
+      .slice(0, 3)
+  : [];
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const crumbs = breadcrumbLd([
+  { name: 'Inicio', url: '/' },
+  { name: 'Dónde comer', url: '/donde-comer-en-xativa/' },
+  { name, url: pageUrl },
+]);
+
+const seoImage = restaurant.mainImage ? urlFor(restaurant.mainImage).width(1200).height(630).url() : undefined;
+const seoDescription =
+  plainText(restaurant.description, 160) ||
+  `${name}, restaurante en Xàtiva${restaurant.address ? ` (${restaurant.address.split(',')[0]})` : ''}: dirección, teléfono, ubicación y alojamientos cerca.`;
+const restaurantLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name,
+  image: seoImage,
+  address: restaurant.address,
+  telephone: restaurant.phone || undefined,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+};
 ---
 
-<Layout title={restaurant.title}>
+<Layout title={`${name}, restaurante en Xàtiva: dirección y ubicación`} description={seoDescription} image={seoImage} jsonLd={[restaurantLd, crumbs]} noindex>
   <Header />
   
   <main class="flex-1">
@@ -32,9 +68,9 @@ if (!restaurant) {
         <ol class="flex items-center gap-2 text-sm text-slate-500">
           <li><a href="/" class="hover:text-primary-600">Inicio</a></li>
           <li>/</li>
-          <li><a href="/restaurantes" class="hover:text-primary-600">Restaurantes</a></li>
+          <li><a href="/donde-comer-en-xativa/" class="hover:text-primary-600">Dónde comer</a></li>
           <li>/</li>
-          <li class="text-slate-900 font-medium">{restaurant.title}</li>
+          <li class="text-slate-900 font-medium">{name}</li>
         </ol>
       </nav>
       
@@ -42,14 +78,14 @@ if (!restaurant) {
         <!-- Columna principal -->
         <div class="lg:col-span-2">
           <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
-            <h1 class="text-3xl font-bold mb-4">{restaurant.title}</h1>
+            <h1 class="text-3xl font-bold mb-4">{name}</h1>
             
             <!-- Imagen -->
             {restaurant.mainImage && (
               <div class="mb-6 rounded-xl overflow-hidden">
                 <img 
                   src={urlFor(restaurant.mainImage).width(800).height(450).url()} 
-                  alt={restaurant.title}
+                  alt={name}
                   class="w-full h-auto"
                 />
               </div>
@@ -154,6 +190,25 @@ if (!restaurant) {
                 </div>
               )}
             </div>
+
+            <hr class="my-6 border-slate-100" />
+            <p class="text-sm text-slate-600 mb-3">¿Te quedas a dormir en Xàtiva?</p>
+            <BookingButton
+              label="Ver alojamientos cerca"
+              lat={restaurant.location?.lat}
+              lng={restaurant.location?.lng}
+              campaign={`restaurante-${slug}-boton`}
+            />
+            {nearbyHotels.length > 0 && (
+              <ul class="mt-5 space-y-2 text-sm">
+                {nearbyHotels.map((h: any) => (
+                  <li>
+                    <a href={`/alojamiento/${h.slug.current}/`} class="font-semibold text-slate-900 hover:underline">{displayName(h.title)}</a>
+                    <span class="text-slate-500"> · a {approxDistance(h.d)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>
@@ -162,12 +217,13 @@ if (!restaurant) {
       <div class="mt-12">
         <Stay22Map
           variant="card"
+          zoom={restaurant.location ? 15 : 13}
           lat={restaurant.location?.lat}
           lng={restaurant.location?.lng}
           address={!restaurant.location ? restaurant.address : undefined}
           campaign={`restaurante-${slug}`}
           title="¿Te quedas a dormir cerca?"
-          intro={`Alojamientos próximos a ${restaurant.title} para redondear la escapada. Compara y reserva desde el mapa.`}
+          intro={`Alojamientos próximos a ${name} para redondear la escapada. Compara y reserva desde el mapa.`}
           height={460}
         />
       </div>

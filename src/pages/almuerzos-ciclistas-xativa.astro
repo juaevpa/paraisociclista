@@ -1,0 +1,132 @@
+---
+import TextGuide from '@/components/guides/TextGuide.astro';
+
+// domingo: 'Abre' | 'Cierra' según las fichas consultadas; 'Pregunta' si no hay dato fiable.
+const zonas = [
+  {
+    titulo: 'En Xàtiva',
+    sitios: [
+      { nombre: 'El Roble Gastrobar', donde: 'C/ Braçal del Roncador, 4 (polígono)', km: 'En la ciudad', domingo: 'Cierra', tel: '672 56 45 27' },
+      { nombre: 'El Racó de Vega', donde: 'C/ Braçal del Roncador, 1 (polígono)', km: 'En la ciudad', domingo: 'Pregunta', tel: '623 76 29 39' },
+      { nombre: 'Bar Avenida', donde: 'Av. de Selgas, 48', km: 'En la ciudad', domingo: 'Pregunta', tel: '962 28 31 06' },
+      { nombre: 'Bar La Costera', donde: 'C/ Abén Hazam, 3', km: 'En la ciudad', domingo: 'Pregunta', tel: '633 62 42 62' },
+      { nombre: 'Tapeo Bar', donde: 'C/ Sanchis Guarner, 2', km: 'En la ciudad', domingo: 'Cierra', tel: '962 04 98 44' },
+    ],
+  },
+  {
+    titulo: 'En los pueblos de al lado (hasta 15 km)',
+    sitios: [
+      { nombre: 'Pinchos', donde: 'C/ Camí Reial, 124, La Llosa de Ranes', km: '4 km', domingo: 'Abre', tel: '962 23 06 47' },
+      { nombre: 'Bar Avenida', donde: 'Av. de Gandia, 45, El Genovés', km: '5 km', domingo: 'Abre', tel: '962 22 92 93' },
+      { nombre: 'Bar Topper', donde: 'Av. de Gandia, 38, El Genovés', km: '5 km', domingo: 'Pregunta', tel: '647 71 00 16' },
+      { nombre: 'Casino Gran', donde: 'Plaça del Mercat, 1, Canals', km: '7 km', domingo: 'Abre', tel: '962 24 09 35' },
+      { nombre: 'Brasilia', donde: 'Av. Vicente Ferri, 14, Canals', km: '7 km', domingo: 'Abre', tel: '962 24 08 88' },
+      { nombre: 'Los Cuñaos', donde: 'Av. Jaume I, 21, Barxeta', km: '11 km', domingo: 'Abre', tel: '685 84 86 17' },
+      { nombre: "L'Ortissa", donde: "Av. l'Ortisa, 2, Benigànim", km: '13 km', domingo: 'Abre', tel: '649 49 20 87' },
+      { nombre: 'Bar Avinguda', donde: 'Av. País Valencià, 77, Quatretonda', km: '15 km', domingo: 'Cierra', tel: '962 26 47 44' },
+    ],
+  },
+  {
+    titulo: 'Más lejos, para una ruta larga',
+    sitios: [
+      { nombre: 'El Bar de Dalt', donde: 'Barri Pla de Corrals, 6, Simat', km: '16 km', domingo: 'Abre', tel: '624 35 52 94' },
+      { nombre: 'Casa Marina', donde: 'Av. de la Valldigna, Benifairó de la Valldigna', km: '24 km', domingo: 'Cierra', tel: '675 05 85 90' },
+    ],
+  },
+];
+
+const faqs = [
+  { q: '¿Dónde almorzar en bici sin salir de Xàtiva?', a: 'En el polígono, en la calle Braçal del Roncador, están El Roble Gastrobar y El Racó de Vega, los dos con bocadillos muy grandes. Más céntricos, Bar Avenida (avenida de Selgas) y Bar La Costera.' },
+  { q: '¿Cuánto cuesta un almuerzo?', a: 'Según clientes que lo publicaron en 2026: 8,50 € en el Bar Avenida de Xàtiva con café incluido, y 8 € el medio o 12 € el entero en El Roble.' },
+  { q: '¿Qué bares abren el domingo?', a: "Según sus fichas, abren Pinchos en La Llosa de Ranes, el Bar Avenida de El Genovés, Casino Gran y Brasilia en Canals, Los Cuñaos en Barxeta, L'Ortissa en Benigànim y El Bar de Dalt en Pla de Corrals. Cierran El Roble, Tapeo Bar, el Bar Avinguda de Quatretonda y Casa Marina. Llama antes de salir." },
+  { q: '¿Hay que reservar?', a: 'Si vais en grupo y en sábado, sí. Llama el día antes, di cuántos sois y pregunta dónde podéis dejar las bicis.' },
+];
+---
+
+<TextGuide
+  title="Almuerzos ciclistas en Xàtiva y alrededores: 15 bares"
+  description="15 bares para almorzar en bici en Xàtiva y los pueblos de al lado: El Genovés, La Llosa, Canals, Barxeta, Benigànim y Quatretonda. Teléfono, km y si abren en domingo."
+  crumbs={[{ name: 'Inicio', url: '/' }, { name: 'Dónde comer', url: '/donde-comer-en-xativa/' }, { name: 'Almuerzos ciclistas', url: '/almuerzos-ciclistas-xativa/' }]}
+  eyebrow="Guía · Esmorzar"
+  h1="Almuerzos ciclistas"
+  emphasis="en Xàtiva y alrededores"
+  intro="Quince bares para el esmorzar: cinco en Xàtiva, ocho en pueblos a menos de 15 km y dos en la Valldigna para cuando la ruta es larga."
+  campaign="almuerzos"
+  checked="28 de diciembre de 2026"
+  faqs={faqs}
+  sources={[
+    { label: 'GastroRanking: El Roble Gastrobar', url: 'https://gastroranking.es/r/el-roble-gastrobar_174457/' },
+    { label: 'esOpiniones: El Roble Gastrobar', url: 'https://esopiniones.com/valencia/el-roble-gastrobar-333988' },
+    { label: 'GastroRanking: El Racó de Vega', url: 'https://gastroranking.es/r/el-raco-de-vega_169990/' },
+    { label: 'GastroRanking: Bar Avenida (Xàtiva)', url: 'https://gastroranking.es/r/bar-avenida-8_127200/' },
+    { label: 'GastroRanking: Bar La Costera', url: 'https://gastroranking.es/r/bar-la-costera_196509/' },
+    { label: 'GastroRanking: Tapeo Bar', url: 'https://gastroranking.es/r/tapeo-bar_144993/' },
+    { label: 'Tripadvisor: Tapeo Bar', url: 'https://www.tripadvisor.es/ShowUserReviews-g1100117-d8612861-r784911249-Tapeo_Bar-Xativa_Province_of_Valencia_Valencian_Community.html' },
+    { label: 'La Margot: Pinchos', url: 'https://www.lamargot.es/pinchos-en-la-llosa-de-ranes-provincia-de-valencia-valencia/' },
+    { label: 'Ruta Culinaria: Bar Avenida (El Genovés)', url: 'https://rutaculinaria.com/restaurante-en-genoves-bar-avenida-44016' },
+    { label: 'Bar Topper: almuerzos ciclistas', url: 'https://bartopper.es/almuerzos-ciclistas-zona-xativa/' },
+    { label: 'El Gatho: almuerzo en Canals (febrero de 2025)', url: 'https://www.elgatho.com/2025/03/feb-25-almuerzo-en-canals.html' },
+    { label: 'Ruta Culinaria: Brasilia', url: 'https://rutaculinaria.com/restaurante-en-canals-brasilia-bar-restaurante-67866' },
+    { label: 'La Margot: Los Cuñaos', url: 'https://www.lamargot.es/bar-restaurante-los-cunaos-en-barxeta-provincia-de-valencia-valencia/' },
+    { label: "esOpiniones: L'Ortissa", url: 'https://esopiniones.com/valencia/bar-restaurante-lortissa-534386' },
+    { label: 'Ruta Culinaria: Bar Avinguda', url: 'https://rutaculinaria.com/restaurante-en-quatretonda-bar-avinguda-49492' },
+    { label: 'GastroRanking: Bar Avinguda', url: 'https://gastroranking.es/r/bar-avinguda-4_296240/' },
+    { label: 'Ficha de El Bar de Dalt', url: 'https://top-rated.online/cities/Simat+de+la+Valldigna/place/p/12399464/El+Bar+de+Dalt' },
+    { label: "El Debate: Casa Marina gana el Gran Cacau d'Or (27/11/2026)", url: 'https://www.eldebate.com/espana/comunidad-valenciana/20261127/casa-marina-alza-gran-cacau-dor-amstel_485754.html' },
+    { label: 'Kaliskka: Casa Marina', url: 'https://kaliskka.es/bar-rest-casa-marina/' },
+  ]}
+>
+  <h2>De un vistazo</h2>
+  <p>Los kilómetros son por carretera desde la estación de Xàtiva, aproximados y solo de ida. Llama antes de salir: los bares cambian de horario sin avisar.</p>
+  {zonas.map((z) => (
+    <>
+    <h3>{z.titulo}</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bar</th><th>Dónde</th><th>Distancia</th><th>Domingo</th><th>Teléfono</th></tr></thead>
+        <tbody>
+          {z.sitios.map((s) => (
+            <tr><td><strong>{s.nombre}</strong></td><td>{s.donde}</td><td>{s.km}</td><td>{s.domingo}</td><td><a href={`tel:+34${s.tel.replace(/ /g, '')}`} style="white-space:nowrap">{s.tel}</a></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    </>
+  ))}
+  <p>Nadie paga por salir aquí. La lista se basa en las fuentes del final y en opiniones de clientes, no en visitas nuestras.</p>
+
+  <h2>En Xàtiva</h2>
+  <h3>El Roble Gastrobar</h3>
+  <p>El que mejores opiniones reúne para almorzar en la ciudad: un 9,2 sobre 10 en Google con 364 reseñas. Los bocadillos son enormes, así que con medio suele bastar. En noviembre de 2026 un cliente pagó 8 € por el medio y 12 € por el entero. Según su ficha abre de lunes a viernes de 6:00 a 14:00 y el sábado de 8:00 a 13:00. Se llena: reserva.</p>
+  <h3>El Racó de Vega</h3>
+  <p>En la misma calle. Bocadillos de barra entera y una terraza grande, cómoda para grupos. Los clientes hablan de nueva gerencia en 2026 y casi todos salen contentos. Cuando hay mucha gente, algunos se quejan de la espera.</p>
+  <h3>Bar Avenida</h3>
+  <p>En la avenida de Selgas, sin ir al polígono. Bocadillos de tortilla, longanizas o calamares. En agosto de 2026 el almuerzo costaba 8,50 € con el café.</p>
+  <h3>Bar La Costera</h3>
+  <p>Aquí se viene por el bocadillo de calamares y las raciones generosas. Alguna reseña cuenta más de media hora de espera.</p>
+  <h3>Tapeo Bar</h3>
+  <p>Terraza grande junto a un parque infantil. Un vecino de Xàtiva lo recomendaba en Tripadvisor para almorzar después de una salida en bici, aunque esa opinión es de 2019. De lunes a sábado, desde las 8:00. Tienes su ficha en <a href="/restaurantes/tapeo-bar/">Tapeo Bar</a>.</p>
+
+  <h2>En los pueblos de al lado</h2>
+  <h3>La Llosa de Ranes: Pinchos</h3>
+  <p>El más cercano por el norte. Su ficha lo describe como un bar que se llena de ciclistas a la hora del almuerzo y abre todos los días desde las 6:00.</p>
+  <h3>El Genovés: Bar Avenida y Bar Topper</h3>
+  <p>Los dos están en la avenida de Gandia. El Avenida abre desde las 6:30, cierra los martes y tiene clientela ciclista a media mañana. El Topper se anuncia para ciclistas y dice tener sitio para guardar las bicis.</p>
+  <h3>Canals: Casino Gran y Brasilia</h3>
+  <p>El Casino Gran está en la plaza del Mercat. El autor del blog El Gatho, que recorre almuerzos en moto, contaba en 2025 que había ido unas diez veces y nunca le había fallado. Brasilia tiene muy buenas notas, sobre todo en comidas, y cierra lunes y martes.</p>
+  <h3>Barxeta: Los Cuñaos</h3>
+  <p>De camino a Pla de Corrals y al <a href="/rutas/puertos-cerca-de-xativa/">puerto de Simat</a>. Su ficha destaca los bocadillos. Tiene pocas reseñas, pero muy buenas. Confirma si abre en miércoles.</p>
+  <h3>Benigànim: L'Ortissa</h3>
+  <p>Terraza grande con árboles. Un grupo de ciclistas cuenta que encargó los bocadillos por teléfono y los tenía listos al llegar. No aparece horario para el lunes.</p>
+  <h3>Quatretonda: Bar Avinguda</h3>
+  <p>Varias de sus reseñas son de ciclistas que paran a almorzar. Mucha variedad de bocadillos y cremaet. Los sábados se llena y hay ruido. Abre desde las 6:00 y cierra el domingo.</p>
+
+  <h2>Más lejos: la Valldigna</h2>
+  <h3>El Bar de Dalt, en Pla de Corrals</h3>
+  <p>En la pedanía de Simat, entre Barxeta y la Valldigna. Abre a las 8:00 de martes a domingo y tiene un 4,5 sobre 5 en Google. En grupo, avisa antes.</p>
+  <h3>Casa Marina, el premiado</h3>
+  <p>Ganó el Gran Cacau d'Or el 26 de noviembre de 2026, frente a los demás locales premiados en los diez años del concurso. Lo hizo con L'Entrepà de la Valldigna: figatells, botifarra, queso, cebolla y mayonesa trufada. Encaja con la ruta de <a href="/rutas/xativa-monduver-tavernes-de-la-valldigna/">Mondúver y Tavernes</a>, pero en sábado: su ficha indica que el domingo cierra.</p>
+
+  <h2>¿Falta el tuyo?</h2>
+  <p>Escríbenos a <a href="mailto:info@paraisociclista.com">info@paraisociclista.com</a> con el nombre y el pueblo, y lo comprobamos para añadirlo. Para comer con más calma, mira <a href="/donde-comer-en-xativa/">dónde comer en Xàtiva</a>.</p>
+</TextGuide>

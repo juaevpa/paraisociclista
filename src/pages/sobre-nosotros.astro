@@ -34,16 +34,16 @@ const values = [
 ];
 
 const offerings = [
-  { title: 'Rutas seleccionadas', text: 'Itinerarios recogidos de Wikiloc, organizados por distancia, desnivel, duración y dificultad. La colección crece regularmente.' },
+  { title: 'Rutas seleccionadas', text: 'Itinerarios recogidos de Wikiloc, organizados por distancia, tipo y dificultad, con el enlace a cada track.' },
   { title: 'Guía gastronómica', text: 'Restaurantes, bares de pueblo y obradores históricos donde comer de verdad: arròs al forn, arnadí, moixavena.' },
-  { title: 'Alojamiento', text: 'Selección de hoteles, casas rurales y apartamentos adaptados a ciclistas en Xàtiva y comarca.' },
+  { title: 'Alojamiento', text: 'Hoteles, casas rurales y apartamentos en Xàtiva y comarca, ordenados por zona. Pregunta siempre dónde podrás guardar la bici.' },
   { title: 'Cultura y patrimonio', text: 'El castillo, la Seu, el Museu de l’Almodí, los Borgia: lo que hay que parar a ver entre pedalada y pedalada.' },
   { title: 'Consejos prácticos', text: 'Mejores épocas, mecánica básica, talleres de bici en Xàtiva, puntos de agua, seguridad vial y preparación.' },
   { title: 'Eventos y pruebas', text: 'Volta a la Comunitat Valenciana, concentraciones invernales, grupetas locales y marchas populares.' },
 ];
 ---
 
-<Layout title="Sobre Paraíso Ciclista" description="Paraíso Ciclista: la guía independiente para descubrir Xàtiva en bicicleta, hecha por ciclistas locales que conocen cada carretera, fuente y bar del camino.">
+<Layout title="Sobre Paraíso Ciclista" description="Paraíso Ciclista: la guía independiente para descubrir Xàtiva en bicicleta, con una selección de rutas, alojamientos y lugares para planificar tu escapada.">
   <Header />
 
   <main class="flex-1 bg-white">
@@ -111,7 +111,7 @@ const offerings = [
               Pero cuando buscaba información online para planificar rutas, recomendar la zona a amigos de fuera o explicar por qué merece la pena venir, solo encontraba guías copiadas unas de otras, datos desactualizados, rutas que nadie había pedaleado y recomendaciones gastronómicas genéricas. Xàtiva merece una guía mejor.
             </p>
             <p>
-              Esta es mi aportación: una guía honesta y con memoria local. Las rutas que publico las selecciono de Wikiloc porque las conozco o me parecen interesantes para la zona; si recomiendo un restaurante es porque he comido allí. Sin patrocinios de marcas, ayuntamientos ni hoteles.
+              Esta es mi aportación: una guía honesta y con memoria local. Las rutas que publico las selecciono de Wikiloc porque las conozco o me parecen interesantes para la zona; los restaurantes y alojamientos los ordeno por ubicación y valoración pública. Sin patrocinios de marcas, ayuntamientos ni hoteles.
             </p>
             <p>
               El objetivo a medio plazo es sencillo pero ambicioso: que quien busque "cicloturismo en la Comunitat Valenciana" encuentre Xàtiva entre las primeras respuestas, con razones sobradas para venir.
@@ -246,10 +246,10 @@ const offerings = [
               class="inline-flex items-center gap-3 px-6 py-3.5 bg-stone-900 text-white font-semibold text-sm uppercase tracking-wider hover:bg-stone-800 transition-colors"
             >
               info@paraisociclista.com
-              <span aria-hidden="true">→</span>
+
             </a>
             <a
-              href="/rutas"
+              href="/rutas/"
               class="inline-flex items-center gap-3 px-6 py-3.5 text-stone-900 font-semibold text-sm uppercase tracking-wider border border-stone-300 hover:bg-stone-100 transition-colors"
             >
               Ver rutas

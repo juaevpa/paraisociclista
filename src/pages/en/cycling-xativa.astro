@@ -1,0 +1,67 @@
+---
+import TextGuide from '@/components/guides/TextGuide.astro';
+
+const faqs = [
+  { q: 'Is Xàtiva an alternative to Calpe?', a: 'Only for some riders. Calpe has the sea, bike hotels and plenty of rental shops. Xàtiva is a small historic town inland, with a direct train from Valencia and its own climbs. Pick it for that, not for a training-camp setup.' },
+  { q: 'Can I take my bike on the train from Valencia?', a: 'Yes. Bikes travel free on Cercanías commuter trains, one per person. If the train is too full, Renfe lets you take another one or ask for a refund.' },
+  { q: 'Can I rent a road bike in Xàtiva?', a: 'We have not been able to confirm any road bike rental in town. Bring your own, or arrange a rental in Valencia or Gandia first.' },
+];
+---
+
+<TextGuide
+  lang="en"
+  title="Road cycling in Xàtiva, Spain: climbs, routes and train access"
+  description="Road cycling around Xàtiva, an inland town about an hour by train from Valencia: climbs with gradients, routes from 56 to 182 km and what to know first."
+  crumbs={[{ name: 'Home', url: '/' }, { name: 'Road cycling in Xàtiva', url: '/en/cycling-xativa/' }]}
+  eyebrow="Guide · Road cycling"
+  h1="Road cycling in Xàtiva,"
+  emphasis="inland from Valencia"
+  intro="A historic town under a castle, about an hour by train from Valencia, with climbs on three sides."
+  campaign="en-cycling"
+  checked="28 December 2026"
+  faqs={faqs}
+  sources={[
+    { label: 'Renfe: bikes on Cercanías Valencia (Spanish)', url: 'https://www.renfe.com/es/es/cercanias/cercanias-valencia/viajar-con' },
+    { label: 'SunClub: day trips from Valencia by train', url: 'https://sunclubnetwork.com/en/magazine/day-trips-from-valencia-by-train-and-car/' },
+    { label: 'Altimetrías: Simat climb (Spanish)', url: 'https://www.altimetrias.net/aspbk/verPerfilusu.asp?id=703' },
+    { label: 'Altimetrías: Beniarrés climb (Spanish)', url: 'https://www.altimetrias.net/aspbk/verPerfilusu.asp?id=1195' },
+    { label: 'Delfín Pascual: Santa Ana and Cumbres de Valencia (Spanish)', url: 'https://delfinpascual.com/SO_Carcer-Aielo-Portixol-Moixent-Navalon-Enguera-SAna.php' },
+    { label: 'EsCiclismo: Vuelta 2026, stage 8 (Spanish)', url: 'https://www.esciclismo.com/actualidad/carretera/92745.html' },
+  ]}
+>
+  <h2>Getting here with a bike</h2>
+  <p>The C-2 commuter train from València Nord takes 56 to 67 minutes and cost €4.35 each way in December 2026. Your bike travels free. Check times on the Renfe website on the day, as they change on public holidays.</p>
+
+  <h2>Climbs near Xàtiva</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Climb</th><th>Length</th><th>Average</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Santa Ana</strong>, from la Llosa de Ranes</td><td>4.4 km</td><td>4.2%</td><td>Double-digit ramps near the top.</td></tr>
+        <tr><td><strong>Simat</strong>, CV-600 towards Xàtiva</td><td>4.75 km</td><td>4.7%</td><td>Steady, mostly between 5% and 8%.</td></tr>
+        <tr><td><strong>Barx</strong></td><td>4.7 km</td><td>5.6%</td><td>A category 3 climb on stage 8 of the 2026 Vuelta.</td></tr>
+        <tr><td><strong>Beniarrés</strong>, CV-705</td><td>4.8 km</td><td>3.9%</td><td>Hairpins on the south side of the Benicadell range.</td></tr>
+        <tr><td><strong>Cumbres de Valencia</strong>, from Moixent</td><td>5 km</td><td>7%</td><td>The hardest here: stretches at 10-12% and no let-up.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>By bike from the station, Simat and Barx are about 23 km away, Moixent 27 km and Beniarrés 36 km, one way.</p>
+
+  <h2>Routes</h2>
+  <p>We pick these routes from Wikiloc and have not ridden or checked them ourselves. The route pages are in Spanish, with a map and a link to each track.</p>
+  <ul>
+    <li><a href="/rutas/xativa-canal-navarres-sellent-xativa/">Canal de Navarrés and Sellent</a>: 56 km, about 465 m of climbing, the easiest one.</li>
+    <li><a href="/rutas/xativa-navarres-villanueva-de-castellon/">Navarrés and Villanueva de Castellón</a>: 74 km, about 650 m of climbing.</li>
+    <li><a href="/rutas/xativa-monduver-tavernes-de-la-valldigna/">Mondúver and Tavernes</a>: 84.5 km, about 1,600 m of climbing, close to the coast.</li>
+    <li><a href="/rutas/xativa-vent-del-benicadell/">Benicadell</a>: 93 km, about 1,760 m of climbing.</li>
+    <li><a href="/rutas/vuelta-del-nispero/">Vuelta del Níspero</a>: 182 km and about 3,100 m of climbing, over the Coll de Rates to Callosa d'en Sarrià. Very fit riders only.</li>
+  </ul>
+
+  <h2>What Xàtiva does not have</h2>
+  <ul>
+    <li>No beach: the coast is a ride away.</li>
+    <li>No road bike rental that we could confirm.</li>
+    <li>The Coll de Rates is not a normal day out: Parcent, at its foot, is about 70 km away, one way.</li>
+  </ul>
+  <p>What you get instead is a <a href="/explorar/historia/castillo-xativa/">castle</a>, an old town with places to eat, and inland roads from the edge of town. Ride in small groups and leave room for farm traffic.</p>
+</TextGuide>

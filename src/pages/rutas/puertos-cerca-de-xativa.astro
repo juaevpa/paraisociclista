@@ -1,0 +1,69 @@
+---
+import TextGuide from '@/components/guides/TextGuide.astro';
+
+const climbs = [
+  { name: 'Santa Ana', side: 'por la Llosa de Ranes', km: '4,4', grade: '4,2 %', top: '295 m', note: 'Rampas de dos dígitos al final.' },
+  { name: "L'Olleria", side: 'por Canals', km: '4,5', grade: '5,3 %', top: '390 m', note: 'Rampas de más del 15 % y asfalto muy deteriorado.' },
+  { name: 'Simat', side: 'CV-600, desde Simat hacia Xàtiva', km: '4,75', grade: '4,7 %', top: '277 m', note: 'Regular, casi siempre entre el 5 y el 8 %.' },
+  { name: 'Barx', side: 'puntuable en La Vuelta 2026', km: '4,7', grade: '5,6 %', top: '', note: 'Fue de 3.ª categoría en la etapa 8, Puçol - Xeraco.' },
+  { name: 'Beniarrés', side: 'CV-705, vertiente sur del Benicadell', km: '4,8', grade: '3,9 %', top: '577 m', note: 'Curvas de herradura y vistas al embalse.' },
+  { name: 'El Campello', side: 'por Aielo', km: '7', grade: '4 %', top: '590 m', note: 'Suave y sin dificultad.' },
+  { name: 'El Portitxol', side: 'desde El Campello', km: '2,6', grade: '6,1 %', top: '765 m', note: 'Sin dificultad, enlaza con El Campello.' },
+  { name: 'Cumbres de Valencia', side: 'por Moixent', km: '5', grade: '7 %', top: '705 m', note: 'El más duro de la lista: tramos del 10-12 % y sin descansos.' },
+];
+const distances = [['Barxeta', 11], ["L'Olleria", 13], ['Enguera', 18], ['Simat de la Valldigna', 23], ['Barx', 23], ['Ontinyent', 26], ['Beniatjar (Benicadell)', 27], ['Moixent', 27], ['Beniarrés', 36], ["Vall d'Ebo", 58], ['Parcent (pie del Coll de Rates)', 70]];
+const faqs = [
+  { q: '¿Se puede subir el Coll de Rates desde Xàtiva?', a: 'Se puede, pero es una salida muy larga: Parcent, a sus pies, está a unos 70 km solo de ida. La Vuelta del Níspero pasa por allí y suma 182 km.' },
+  { q: '¿Cuál es el puerto más duro cerca de Xàtiva?', a: 'De los que recogemos aquí, Cumbres de Valencia desde Moixent: 5 km al 7 % de media, con tramos del 10-12 %.' },
+];
+---
+
+<TextGuide
+  title="Puertos de carretera cerca de Xàtiva: kilómetros y pendientes"
+  description="Ocho puertos para bici de carretera cerca de Xàtiva: Simat, Barx, Beniarrés, L'Olleria, Santa Ana y más, con longitud, pendiente media y fuentes."
+  crumbs={[{ name: 'Inicio', url: '/' }, { name: 'Rutas', url: '/rutas/' }, { name: 'Puertos cerca de Xàtiva', url: '/rutas/puertos-cerca-de-xativa/' }]}
+  eyebrow="Rutas · Puertos"
+  h1="Puertos de carretera"
+  emphasis="cerca de Xàtiva"
+  intro="Ocho subidas para combinar en una salida, con su longitud, su pendiente media y lo que conviene saber antes de ir."
+  campaign="puertos"
+  checked="28 de diciembre de 2026"
+  faqs={faqs}
+  sources={[
+    { label: 'Altimetrías: puerto de Simat', url: 'https://www.altimetrias.net/aspbk/verPerfilusu.asp?id=703' },
+    { label: 'Altimetrías: puerto de Beniarrés', url: 'https://www.altimetrias.net/aspbk/verPerfilusu.asp?id=1195' },
+    { label: "Delfín Pascual: L'Olleria, El Campello, El Portitxol, Cumbres de Valencia y Santa Ana", url: 'https://delfinpascual.com/SO_Carcer-Aielo-Portixol-Moixent-Navalon-Enguera-SAna.php' },
+    { label: 'EsCiclismo: etapa 8 de La Vuelta 2026', url: 'https://www.esciclismo.com/actualidad/carretera/92745.html' },
+    { label: 'Distancias: enrutador de bicicleta de OpenStreetMap', url: 'https://routing.openstreetmap.de' },
+  ]}
+>
+  <h2>Los puertos, uno a uno</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Puerto</th><th>Km</th><th>Media</th><th>Cima</th><th>A tener en cuenta</th></tr></thead>
+      <tbody>
+        {climbs.map((c) => (
+          <tr><td><strong>{c.name}</strong><br /><span class="text-sm text-stone-500">{c.side}</span></td><td>{c.km}</td><td>{c.grade}</td><td>{c.top || 'Sin dato'}</td><td>{c.note}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>Los datos salen de las fuentes enlazadas abajo; no hemos subido ni medido estos puertos nosotros. El estado del asfalto cambia: revísalo antes de salir.</p>
+
+  <h2>Por dónde empezar</h2>
+  <ul>
+    <li><strong>Hacia el mar:</strong> por Barxeta a Simat y Barx. A la vuelta, el puerto de Simat te devuelve hacia Xàtiva por la CV-600. La ruta <a href="/rutas/xativa-monduver-tavernes-de-la-valldigna/">Xàtiva - Mondúver - Tavernes</a> se mueve por esta zona.</li>
+    <li><strong>Hacia el sur:</strong> la Vall d'Albaida y el Benicadell, con Beniarrés al otro lado de la sierra. Mira la ruta <a href="/rutas/xativa-vent-del-benicadell/">Vent del Benicadell</a>.</li>
+    <li><strong>Hacia el oeste:</strong> Moixent y Cumbres de Valencia, el terreno más duro.</li>
+    <li><strong>Hasta la Marina:</strong> la <a href="/rutas/vuelta-del-nispero/">Vuelta del Níspero</a> llega al Coll de Rates y Callosa d'en Sarrià. Son 182 km: solo con mucho fondo.</li>
+  </ul>
+
+  <h2>Distancias en bici desde la estación de Xàtiva</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Destino</th><th>Km, solo ida</th></tr></thead>
+      <tbody>{distances.map(([n, km]) => (<tr><td>{n}</td><td>{km}</td></tr>))}</tbody>
+    </table>
+  </div>
+  <p>Son distancias aproximadas, calculadas con un enrutador de bicicleta que puede usar caminos. Sirven para hacerse una idea, no como track.</p>
+</TextGuide>

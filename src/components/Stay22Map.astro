@@ -2,9 +2,14 @@
 // Mapa de alojamiento de Stay22 (afiliación). Reutilizable en toda la web.
 // Dos variantes visuales:
 //   - "editorial": paleta stone + serif (home, listado de alojamiento).
-//   - "card": tarjeta blanca redondeada (rutas, restaurantes, lugares).
-// Siempre muestra una nota de afiliación clara debajo del mapa.
-import { stay22EmbedUrl } from '@/lib/stay22';
+//   - "card": tarjeta blanca redondeada (rutas, restaurantes, lugares, blog).
+//
+// Consentimiento (RGPD / LSSI): el iframe es de un tercero y puede instalar
+// cookies, así que NO se carga hasta que el usuario acepta (banner global o el
+// botón "Mostrar el mapa" de aquí). Mientras tanto se muestra un enlace de
+// afiliado directo, que no instala nada hasta que se pulsa: quien no acepta
+// cookies también puede reservar. Ver el <script> del final.
+import { stay22EmbedUrl, stay22LinkUrl } from '@/lib/stay22';
 
 interface Props {
   lat?: number;
@@ -15,6 +20,10 @@ interface Props {
   intro?: string;
   height?: number;
   variant?: 'editorial' | 'card';
+  /** id del contenedor, para enlazar con un ancla (#id). */
+  id?: string;
+  /** Zoom del mapa (por defecto 13; 15 en fichas centradas en un punto concreto). */
+  zoom?: number;
 }
 
 const {
@@ -26,17 +35,21 @@ const {
   intro,
   height = 500,
   variant = 'card',
+  id,
+  zoom,
 } = Astro.props;
 
-const src = stay22EmbedUrl({ lat, lng, address, campaign });
+const src = stay22EmbedUrl({ lat, lng, address, campaign, zoom });
+const linkUrl = stay22LinkUrl({ lat, lng, address, campaign: campaign ? `${campaign}-enlace` : undefined });
 
 const disclosure =
-  'Mapa de afiliado de Stay22. Si reservas a través de él, Paraíso Ciclista puede recibir una pequeña comisión sin coste adicional para ti — nos ayuda a mantener el proyecto independiente.';
+  'Mapa y enlaces de afiliado de Stay22. Si reservas a través de ellos, Paraíso Ciclista puede recibir una pequeña comisión sin coste adicional para ti — nos ayuda a mantener el proyecto independiente.';
 const iframeTitle = `Mapa de alojamiento — ${title}`;
+const isEditorial = variant === 'editorial';
 ---
 
-{variant === 'editorial' ? (
-  <section class="border-b border-stone-200 bg-white">
+{isEditorial ? (
+  <section id={id} class="border-b border-stone-200 bg-white scroll-mt-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
       <div class="mb-10 max-w-2xl">
         <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">
@@ -47,37 +60,113 @@ const iframeTitle = `Mapa de alojamiento — ${title}`;
         </h2>
         {intro && <p class="mt-4 text-stone-600 leading-relaxed">{intro}</p>}
       </div>
-      <div class="overflow-hidden border border-stone-200">
-        <iframe
-          src={src}
-          title={iframeTitle}
-          width="100%"
-          height={height}
-          loading="lazy"
-          style="border:0;display:block;"
-        ></iframe>
+      <div class="relative overflow-hidden border border-stone-200 bg-stone-100" style={`height:${height}px`} data-stay22-map>
+        <iframe data-src={src} title={iframeTitle} width="100%" height={height} style="border:0;display:block;" hidden></iframe>
+        <div class="absolute inset-0 flex items-center justify-center p-6" data-stay22-placeholder>
+          <div class="max-w-md text-center">
+            <p class="font-serif text-2xl md:text-3xl font-light text-stone-900 leading-tight">Compara precios y disponibilidad</p>
+            <a
+              href={linkUrl}
+              target="_blank"
+              rel="sponsored noopener"
+              data-track="affiliate_click"
+              data-track-label={campaign ? `${campaign}-enlace` : 'mapa-enlace'}
+              class="mt-6 inline-flex items-center gap-3 px-6 py-3.5 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors"
+            >
+              Ver alojamientos
+            </a>
+            <p class="mt-6 text-sm text-stone-600 leading-relaxed">
+              El mapa interactivo es de un tercero (Stay22) y puede instalar cookies.
+            </p>
+            <button type="button" data-stay22-load class="mt-2 text-sm font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600">
+              Aceptar y mostrar el mapa
+            </button>
+          </div>
+        </div>
       </div>
-      <p class="mt-4 text-xs text-stone-400 leading-relaxed max-w-2xl">{disclosure}</p>
+      <p class="mt-4 text-xs text-stone-500 leading-relaxed max-w-2xl">{disclosure}</p>
     </div>
   </section>
 ) : (
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+  <div id={id} class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden scroll-mt-24">
     <div class="px-6 py-4 border-b border-slate-100">
       <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
         🛏️ {title}
       </h2>
       {intro && <p class="mt-1 text-sm text-slate-500">{intro}</p>}
     </div>
-    <iframe
-      src={src}
-      title={iframeTitle}
-      width="100%"
-      height={height}
-      loading="lazy"
-      style="border:0;display:block;"
-    ></iframe>
+    <div class="relative bg-slate-100" style={`height:${height}px`} data-stay22-map>
+      <iframe data-src={src} title={iframeTitle} width="100%" height={height} style="border:0;display:block;" hidden></iframe>
+      <div class="absolute inset-0 flex items-center justify-center p-6" data-stay22-placeholder>
+        <div class="max-w-sm text-center">
+          <p class="text-xl font-bold text-slate-900">Compara precios y disponibilidad</p>
+          <a
+            href={linkUrl}
+            target="_blank"
+            rel="sponsored noopener"
+            data-track="affiliate_click"
+            data-track-label={campaign ? `${campaign}-enlace` : 'mapa-enlace'}
+            class="mt-5 inline-flex items-center gap-2 px-6 py-3.5 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-700 transition-colors"
+          >
+            Ver alojamientos
+          </a>
+          <p class="mt-5 text-sm text-slate-600 leading-relaxed">
+            El mapa interactivo es de un tercero (Stay22) y puede instalar cookies.
+          </p>
+          <button type="button" data-stay22-load class="mt-2 text-sm font-semibold text-slate-900 underline underline-offset-4 hover:text-slate-600">
+            Aceptar y mostrar el mapa
+          </button>
+        </div>
+      </div>
+    </div>
     <div class="px-6 py-3 bg-slate-50 border-t border-slate-100">
-      <p class="text-xs text-slate-400 leading-relaxed">{disclosure}</p>
+      <p class="text-xs text-slate-500 leading-relaxed">{disclosure}</p>
     </div>
   </div>
 )}
+
+<script is:inline>
+  // Carga los mapas de Stay22 solo con consentimiento. Dos vías:
+  //  - 'pc-consent' = granted  : aceptó todas las cookies en el banner.
+  //  - 'pc-maps'    = granted  : pulsó "Aceptar y mostrar el mapa" (solo mapas).
+  // "Rechazar" en el banner borra ambas. Se ejecuta una vez aunque haya varios mapas.
+  (function () {
+    if (window.pcStay22Init) return;
+    window.pcStay22Init = true;
+
+    function read(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function allowed() {
+      return read('pc-consent') === 'granted' || read('pc-maps') === 'granted';
+    }
+    function loadAll() {
+      document.querySelectorAll('[data-stay22-map]').forEach(function (box) {
+        var frame = box.querySelector('iframe[data-src]');
+        var placeholder = box.querySelector('[data-stay22-placeholder]');
+        if (frame) {
+          frame.setAttribute('loading', 'lazy');
+          frame.src = frame.getAttribute('data-src');
+          frame.removeAttribute('data-src');
+          frame.hidden = false;
+        }
+        if (placeholder) placeholder.remove();
+      });
+    }
+    function init() {
+      if (allowed()) loadAll();
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-stay22-load]') : null;
+        if (!btn) return;
+        try { localStorage.setItem('pc-maps', 'granted'); } catch (err) {}
+        loadAll();
+      });
+      // El banner de cookies avisa aquí cuando el usuario acepta todas.
+      document.addEventListener('pc-consent-change', function (e) {
+        if (e.detail === 'granted') loadAll();
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+</script>

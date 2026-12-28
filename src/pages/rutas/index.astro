@@ -9,14 +9,18 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import RouteCard from '@/components/RouteCard.astro';
 import { sanityClient, queries } from '@/lib/sanity';
+import { difficultyTone } from '@/lib/seo';
+import { fixRoute } from '@/lib/corrections';
 
-const [routes, difficulties, routeTypes] = await Promise.all([
+const [rawRoutes, difficulties, routeTypes] = await Promise.all([
   sanityClient.fetch(queries.allRoutes),
   sanityClient.fetch(`*[_type == "routeDifficulty"] | order(
     select(color == 'green' => 1, color == 'yellow' => 2, color == 'orange' => 3, color == 'red' => 4, 5)
   ) { title, "slug": slug.current, color }`),
   sanityClient.fetch(`*[_type == "routeType"] { title, "slug": slug.current, icon }`),
 ]);
+
+const routes = rawRoutes.map(fixRoute);
 
 const url = new URL(Astro.request.url);
 const difficultyFilter = url.searchParams.getAll('difficulty');
@@ -39,7 +43,7 @@ const colorEmoji: Record<string, string> = {
 };
 ---
 
-<Layout title="Rutas Ciclistas" description="Descubre las mejores rutas ciclistas en Xàtiva y sus alrededores">
+<Layout title="Rutas en bici desde Xàtiva: carretera, distancias y dificultad" description="Rutas en bici por Xàtiva y La Costera: distancia, dificultad, mapa y track en Wikiloc. Selección de rutas publicadas por ciclistas en Wikiloc.">
   <Header />
 
   <main class="flex-1 bg-white">
@@ -52,9 +56,21 @@ const colorEmoji: Record<string, string> = {
               Rutas · Xàtiva y comarca
             </p>
             <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl font-light text-stone-900 leading-[1.02] tracking-tight">
-              Rutas<br />
-              <em class="italic font-normal">seleccionadas</em>
+              Rutas en bici<br />
+              <em class="italic font-normal">desde Xàtiva</em>
             </h1>
+            <nav class="mt-8 flex flex-wrap gap-2" aria-label="Rutas por tipo y dificultad">
+              {[
+                ['/rutas/puertos-cerca-de-xativa/', 'Puertos'],
+                ['/almuerzos-ciclistas-xativa/', 'Almuerzos'],
+                ['/rutas/carretera/', 'Carretera'],
+                ['/rutas/dificultad/facil/', 'Fáciles'],
+                ['/rutas/dificultad/moderada/', 'Moderadas'],
+                ['/rutas/dificultad/dificil/', 'Difíciles'],
+              ].map(([href, label]) => (
+                <a href={href} class="px-4 py-2 border border-stone-300 text-xs uppercase tracking-[0.2em] font-semibold text-stone-800 hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">{label}</a>
+              ))}
+            </nav>
           </div>
           <div class="lg:col-span-4 lg:pl-8 lg:border-l border-stone-200">
             <p class="text-base md:text-lg text-stone-600 leading-relaxed">
@@ -106,7 +122,7 @@ const colorEmoji: Record<string, string> = {
                       checked={difficultyFilter.includes(d.slug)}
                       class="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
                     />
-                    <span class="ml-2 text-sm">{colorEmoji[d.color] || '⚪'} {d.title}</span>
+                    <span class="ml-2 text-sm">{colorEmoji[difficultyTone(d) ?? ''] || '⚪'} {d.title}</span>
                   </label>
                 ))}
               </div>
@@ -151,7 +167,7 @@ const colorEmoji: Record<string, string> = {
           )}
 
           <div class="flex gap-2 ml-auto">
-            <a href="/rutas" class="px-4 py-2 text-slate-600 hover:text-slate-900 font-medium text-sm">
+            <a href="/rutas/" class="px-4 py-2 text-slate-600 hover:text-slate-900 font-medium text-sm">
               Resetear
             </a>
             <button type="submit" class="px-4 py-2 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 transition-colors text-sm">
@@ -171,7 +187,7 @@ const colorEmoji: Record<string, string> = {
       {filteredRoutes.length === 0 && (
         <div class="text-center py-16">
           <p class="text-slate-500 text-lg">No se encontraron rutas con los filtros seleccionados.</p>
-          <a href="/rutas" class="mt-4 inline-block text-primary-600 hover:text-primary-700 font-medium">
+          <a href="/rutas/" class="mt-4 inline-block text-primary-600 hover:text-primary-700 font-medium">
             Ver todas las rutas
           </a>
         </div>

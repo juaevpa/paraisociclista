@@ -1,13 +1,28 @@
 ---
 import Logo from './Logo.astro';
 
+// Guías: las páginas de entrada desde buscadores (y las que monetizan).
+const guideLinks = [
+  { href: '/donde-dormir-en-xativa/', label: 'Dónde dormir en Xàtiva' },
+  { href: '/que-ver-en-xativa/', label: 'Qué ver en Xàtiva' },
+  { href: '/donde-comer-en-xativa/', label: 'Dónde comer en Xàtiva' },
+  { href: '/almuerzos-ciclistas-xativa/', label: 'Almuerzos ciclistas' },
+  { href: '/escapada-fin-de-semana-xativa/', label: 'Escapada de fin de semana' },
+  { href: '/alojamiento/comarca/', label: 'Casas rurales cerca de Xàtiva' },
+  { href: '/rutas/carretera/', label: 'Rutas de carretera' },
+  { href: '/rutas/puertos-cerca-de-xativa/', label: 'Puertos cerca de Xàtiva' },
+  { href: '/xativa-en-tren-con-bici/', label: 'En tren con la bici' },
+  { href: '/donde-dormir-la-legendaria-ontinyent/', label: 'La Legendaria 2027' },
+  { href: '/en/cycling-xativa/', label: 'Cycling in Xàtiva (English)' },
+];
+
 const quickLinks = [
-  { href: '/rutas', label: 'Rutas' },
-  { href: '/explorar', label: 'Explorar' },
-  { href: '/restaurantes', label: 'Restaurantes' },
-  { href: '/alojamiento', label: 'Alojamiento' },
-  { href: '/blog', label: 'Diario' },
-  { href: '/sobre-nosotros', label: 'Sobre nosotros' },
+  { href: '/rutas/', label: 'Rutas' },
+  { href: '/explorar/', label: 'Explorar' },
+  { href: '/restaurantes/', label: 'Restaurantes' },
+  { href: '/alojamiento/', label: 'Alojamiento' },
+  { href: '/blog/', label: 'Diario' },
+  { href: '/sobre-nosotros/', label: 'Sobre nosotros' },
 ];
 
 const currentYear = new Date().getFullYear();
@@ -17,19 +32,33 @@ const currentYear = new Date().getFullYear();
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
       <!-- Logo + descripción -->
-      <div class="md:col-span-5">
+      <div class="md:col-span-4">
         <Logo theme="dark" />
         <p class="mt-6 text-stone-400 text-base leading-relaxed max-w-md">
           Una guía independiente para descubrir Xàtiva y su comarca sobre dos ruedas. Selección de rutas, recomendaciones locales y todo lo que necesitas para pedalear por la Costera.
         </p>
       </div>
 
+      <!-- Guías -->
+      <div class="md:col-span-3">
+        <p class="text-[10px] uppercase tracking-[0.25em] font-semibold text-stone-500 mb-5">
+          Guías
+        </p>
+        <ul class="space-y-3">
+          {guideLinks.map((link) => (
+            <li>
+              <a href={link.href} class="text-stone-300 hover:text-white transition-colors text-sm">{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <!-- Navegación -->
-      <div class="md:col-span-4">
+      <div class="md:col-span-3">
         <p class="text-[10px] uppercase tracking-[0.25em] font-semibold text-stone-500 mb-5">
           Navegar
         </p>
-        <ul class="grid grid-cols-2 gap-y-3 gap-x-6">
+        <ul class="grid grid-cols-1 gap-y-3">
           {quickLinks.map((link) => (
             <li>
               <a
@@ -37,7 +66,7 @@ const currentYear = new Date().getFullYear();
                 class="text-stone-300 hover:text-white transition-colors text-sm inline-flex items-center gap-2 group"
               >
                 <span class="group-hover:translate-x-0.5 transition-transform">{link.label}</span>
-                <span class="text-stone-600 group-hover:text-white transition-colors" aria-hidden="true">→</span>
+
               </a>
             </li>
           ))}
@@ -45,7 +74,7 @@ const currentYear = new Date().getFullYear();
       </div>
 
       <!-- Contacto -->
-      <div class="md:col-span-3">
+      <div class="md:col-span-2">
         <p class="text-[10px] uppercase tracking-[0.25em] font-semibold text-stone-500 mb-5">
           Contacto
         </p>
@@ -72,9 +101,9 @@ const currentYear = new Date().getFullYear();
 
     <!-- Enlaces legales -->
     <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-      <a href="/aviso-legal" class="text-stone-400 hover:text-white transition-colors">Aviso legal</a>
-      <a href="/privacidad" class="text-stone-400 hover:text-white transition-colors">Privacidad</a>
-      <a href="/cookies" class="text-stone-400 hover:text-white transition-colors">Cookies</a>
+      <a href="/aviso-legal/" class="text-stone-400 hover:text-white transition-colors">Aviso legal</a>
+      <a href="/privacidad/" class="text-stone-400 hover:text-white transition-colors">Privacidad</a>
+      <a href="/cookies/" class="text-stone-400 hover:text-white transition-colors">Cookies</a>
       <button
         type="button"
         id="footer-cookie-settings"

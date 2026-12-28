@@ -1,6 +1,5 @@
 import { createClient } from '@sanity/client';
-import imageUrlBuilder from '@sanity/image-url';
-import type { SanityImageSource } from '@sanity/image-url/lib/types/types';
+import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
 
 // Configuración del cliente de Sanity
 // Estos valores se obtienen al crear un proyecto en sanity.io
@@ -12,10 +11,11 @@ export const sanityClient = createClient({
 });
 
 // Generador de URLs para imágenes
-const builder = imageUrlBuilder(sanityClient);
+const builder = createImageUrlBuilder(sanityClient);
 
 export function urlFor(source: SanityImageSource) {
-  return builder.image(source);
+  // auto('format'): WebP/AVIF según el navegador; mucho más ligero que JPEG.
+  return builder.image(source).auto('format').quality(75);
 }
 
 // Tipos TypeScript para los contenidos
@@ -174,11 +174,17 @@ export const queries = {
       difficulty->{ title, "slug": slug.current, color },
       routeType->{ title, "slug": slug.current, icon }
     },
-    "latestRestaurants": *[_type == "restaurant"] | order(_createdAt desc)[0...3] {
+    "latestRestaurants": *[_type == "restaurant"] | order(rating desc)[0...3] {
       _id, title, slug, mainImage, rating
     },
-    "latestHotels": *[_type == "hotel"] | order(_createdAt desc)[0...3] {
-      _id, title, slug, mainImage, rating
+    "latestHotels": *[_type == "hotel"] {
+      _id, title, slug, mainImage, rating, address, location
+    },
+    "counts": {
+      "routes": count(*[_type == "route"]),
+      "hotels": count(*[_type == "hotel"]),
+      "restaurants": count(*[_type == "restaurant"]),
+      "places": count(*[_type == "explorePlace"])
     },
     "exploreCategories": *[_type == "exploreCategory"] {
       _id, title, slug, description, image

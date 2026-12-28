@@ -25,7 +25,15 @@ if (!category) return Astro.redirect('/404');
 const heroImage = getCategoryImage(slug);
 ---
 
-<Layout title={`${category.title} · Explorar Xàtiva`} description={category.description}>
+<Layout
+  title={({ historia: 'Historia de Xàtiva: monumentos y lugares que visitar', cultura: 'Cultura en Xàtiva: museos, fiestas y tradiciones', naturaleza: 'Naturaleza en Xàtiva: sierra, jardines y fuentes', gastronomia: 'Gastronomía de Xàtiva: platos y dulces típicos' } as Record<string, string>)[slug as string] ?? `${category.title} en Xàtiva`}
+  description={({
+    historia: 'Monumentos de Xàtiva: castillo, Colegiata, Museo del Almodí, Palau Alarcó y casa natal de Alejandro VI. Historia y lugares que visitar.',
+    cultura: 'Cultura en Xàtiva: Museo de Bellas Artes, Casa de la Cultura, Fira d\'Agost, Semana Santa y Corpus. Museos, fiestas y tradiciones.',
+    naturaleza: 'Naturaleza en Xàtiva: sierra de Vernissa, Jardín del Beso y la Fuente de los 25 Caños. Paseos y miradores junto a la ciudad.',
+    gastronomia: 'Gastronomía de Xàtiva: arròs al forn, arnadí y dulces tradicionales. Qué comer en Xàtiva y dónde probarlo.',
+  } as Record<string, string>)[slug as string] ?? category.description}
+>
   <Header />
 
   <main class="flex-1 bg-white">
@@ -43,7 +51,7 @@ const heroImage = getCategoryImage(slug);
             <ol class="flex items-center gap-2 text-xs text-white/70 uppercase tracking-widest">
               <li><a href="/" class="hover:text-white transition-colors">Inicio</a></li>
               <li class="opacity-60">/</li>
-              <li><a href="/explorar" class="hover:text-white transition-colors">Explorar</a></li>
+              <li><a href="/explorar/" class="hover:text-white transition-colors">Explorar</a></li>
             </ol>
           </nav>
           <p class="text-[11px] uppercase tracking-[0.35em] font-semibold text-white/80 mb-4">
@@ -66,7 +74,7 @@ const heroImage = getCategoryImage(slug);
             <ol class="flex items-center gap-2 text-xs text-stone-500 uppercase tracking-widest">
               <li><a href="/" class="hover:text-stone-900 transition-colors">Inicio</a></li>
               <li class="opacity-60">/</li>
-              <li><a href="/explorar" class="hover:text-stone-900 transition-colors">Explorar</a></li>
+              <li><a href="/explorar/" class="hover:text-stone-900 transition-colors">Explorar</a></li>
             </ol>
           </nav>
           <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-4">
@@ -93,7 +101,7 @@ const heroImage = getCategoryImage(slug);
         {places.map((place: any, idx: number) => {
           const num = String(idx + 1).padStart(2, '0');
           return (
-            <a href={`/explorar/${slug}/${place.slug.current}`} class="group block">
+            <a href={`/explorar/${slug}/${place.slug.current}/`} class="group block">
               <div class="relative aspect-[5/4] overflow-hidden bg-stone-100 mb-4">
                 {place.mainImage ? (
                   <img
@@ -116,7 +124,7 @@ const heroImage = getCategoryImage(slug);
                 <p class="mt-3 text-stone-600 leading-relaxed line-clamp-3">{place.excerpt}</p>
               )}
               <div class="mt-4 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold text-stone-900 group-hover:gap-3 transition-all">
-                Descubrir <span aria-hidden="true">→</span>
+                Descubrir
               </div>
             </a>
           );

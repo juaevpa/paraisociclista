@@ -1,11 +1,17 @@
 ---
+import { fixWebsite } from '@/lib/corrections';
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Stay22Map from '@/components/Stay22Map.astro';
+import BookingButton from '@/components/BookingButton.astro';
+import StayDates from '@/components/StayDates.astro';
 import { sanityClient, queries, urlFor } from '@/lib/sanity';
 import { fixPortableText } from '@/lib/fixPortableText';
 import { toHTML } from '@portabletext/to-html';
+import { plainText, displayName, breadcrumbLd } from '@/lib/seo';
+import { stay22LinkUrl } from '@/lib/stay22';
+import { hotelLocation, distanceMeters, approxDistance, localityFromAddress, XATIVA_POINTS, HIDDEN_HOTELS, rankHotels } from '@/lib/hotelCoords';
 
 export async function getStaticPaths() {
   const hotels = await sanityClient.fetch(`*[_type == "hotel"]{ slug }`);
@@ -15,7 +21,7 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const hotel = await sanityClient.fetch(queries.hotelBySlug, { slug });
+const hotel = fixWebsite(await sanityClient.fetch(queries.hotelBySlug, { slug }));
 
 if (!hotel) {
   return Astro.redirect('/404');
@@ -31,9 +37,76 @@ const amenityLabels: Record<string, string> = {
   'bike-storage': '🚲 Guardabicis',
   ac: '❄️ Aire Acondicionado',
 };
+
+const name = displayName(hotel.title);
+const hidden = HIDDEN_HOTELS.has(slug ?? '');
+const coords = hotelLocation(hotel);
+const locality = localityFromAddress(hotel.address);
+const toCentre = coords ? distanceMeters(coords, XATIVA_POINTS.centro) : undefined;
+const toStation = coords ? distanceMeters(coords, XATIVA_POINTS.estacion) : undefined;
+// En el casco urbano de Xàtiva damos distancia al centro y a la estación; fuera, a la ciudad.
+const inXativa = toCentre != null && toCentre < 2500;
+
+// Las descripciones migradas de WordPress son relleno ("Precios aproximados",
+// "Ofrece una estancia agradable…"). No se muestran: en su lugar va un bloque de
+// ubicación calculado con datos reales. Una descripción escrita a mano en Sanity sí se muestra.
+const rawDescription = plainText(hotel.description, 400);
+const isFiller =
+  rawDescription.length < 60 ||
+  /^(precios aproximados|servicios y comodidades)/i.test(rawDescription) ||
+  /(situad[oa]|ubicad[oa]) en .*(ofrece una estancia|perfecta para disfrutar|ideal para quienes)/i.test(rawDescription);
+
+// Cercanía con datos reales: otros alojamientos y restaurantes (coordenadas de Sanity / hotelCoords).
+const [otherHotels, restaurants] = await Promise.all([
+  sanityClient.fetch(`*[_type == "hotel" && slug.current != $slug] { title, slug, rating, address, location }`, { slug }),
+  sanityClient.fetch(`*[_type == "restaurant" && defined(location)] { title, slug, rating, location }`),
+]);
+const nearbyHotels = coords
+  ? rankHotels(otherHotels)
+      .map((h: any) => ({ h, c: hotelLocation(h) }))
+      .filter((x: any) => x.c)
+      .map((x: any) => ({ ...x.h, d: distanceMeters(coords, x.c) }))
+      .sort((a: any, b: any) => a.d - b.d)
+      .slice(0, 3)
+  : [];
+const nearbyRestaurants = coords
+  ? restaurants
+      .map((r: any) => ({ ...r, d: distanceMeters(coords, r.location) }))
+      .filter((r: any) => r.d < 800)
+      .sort((a: any, b: any) => a.d - b.d)
+      .slice(0, 4)
+  : [];
+
+const routes = await sanityClient.fetch(
+  `*[_type == "route"] | order(featured desc, distance asc)[0...6] { title, "slug": slug.current, distance }`
+);
+
+const seoImage = hotel.mainImage ? urlFor(hotel.mainImage).width(1200).height(630).url() : undefined;
+const seoDescription = [
+  !isFiller
+    ? plainText(hotel.description, 110)
+    : `${name}${locality ? `, alojamiento en ${locality}` : ''}${inXativa ? `, a ${approxDistance(toCentre!)} del centro de Xàtiva` : ''}.`,
+  'Consulta precios y disponibilidad para tu escapada ciclista.',
+].join(' ');
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const crumbs = breadcrumbLd([
+  { name: 'Inicio', url: '/' },
+  { name: 'Dónde dormir', url: '/donde-dormir-en-xativa/' },
+  { name, url: pageUrl },
+]);
+const hotelLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LodgingBusiness',
+  name,
+  image: seoImage,
+  address: hotel.address,
+  telephone: hotel.phone || undefined,
+  geo: coords ? { '@type': 'GeoCoordinates', latitude: coords.lat, longitude: coords.lng } : undefined,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+};
 ---
 
-<Layout title={hotel.title}>
+<Layout title={`${name}${locality ? ` (${locality})` : ''}: ubicación, precios y disponibilidad`} description={seoDescription} image={seoImage} jsonLd={[hotelLd, crumbs]} noindex={hidden}>
   <Header />
   
   <main class="flex-1">
@@ -42,22 +115,22 @@ const amenityLabels: Record<string, string> = {
         <ol class="flex items-center gap-2 text-sm text-slate-500">
           <li><a href="/" class="hover:text-primary-600">Inicio</a></li>
           <li>/</li>
-          <li><a href="/alojamiento" class="hover:text-primary-600">Alojamiento</a></li>
+          <li><a href="/donde-dormir-en-xativa/" class="hover:text-primary-600">Dónde dormir</a></li>
           <li>/</li>
-          <li class="text-slate-900 font-medium">{hotel.title}</li>
+          <li class="text-slate-900 font-medium">{name}</li>
         </ol>
       </nav>
       
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div class="lg:col-span-2">
           <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
-            <h1 class="text-3xl font-bold mb-4">{hotel.title}</h1>
+            <h1 class="text-3xl font-bold mb-4">{name}</h1>
             
             {hotel.mainImage && (
               <div class="mb-6 rounded-xl overflow-hidden">
                 <img 
                   src={urlFor(hotel.mainImage).width(800).height(450).url()} 
-                  alt={hotel.title}
+                  alt={name}
                   class="w-full h-auto"
                 />
               </div>
@@ -66,7 +139,7 @@ const amenityLabels: Record<string, string> = {
             <div class="flex items-center gap-6 mb-6">
               {hotel.rating && (
                 <div class="flex items-center gap-2">
-                  <span class="text-slate-500 font-medium">Valoración:</span>
+                  <span class="text-slate-500 font-medium" title="Dato público de internet, no es una valoración propia">Valoración orientativa:</span>
                   <div class="flex text-amber-400">
                     {[...Array(5)].map((_, i) => (
                       <svg xmlns="http://www.w3.org/2000/svg" class={`w-5 h-5 ${i < hotel.rating ? 'fill-current' : 'fill-slate-200'}`} viewBox="0 0 24 24">
@@ -86,7 +159,87 @@ const amenityLabels: Record<string, string> = {
               )}
             </div>
             
-            <div class="prose prose-slate max-w-none" set:html={hotel.description ? toHTML(fixPortableText(hotel.description)) : '<p class="text-slate-500 italic">Descripción no disponible.</p>'}>
+            <StayDates class="mb-4 lg:hidden" />
+            <BookingButton
+              id="hotel-cta-inline"
+              label="Ver precios y opiniones de huéspedes"
+              class="mb-8 lg:hidden"
+              hotelname={hotel.title}
+              address={hotel.address}
+              lat={coords?.lat}
+              lng={coords?.lng}
+              campaign={`alojamiento-${slug}-boton`}
+            />
+
+            {!isFiller && (
+              <div class="prose prose-slate max-w-none mb-8" set:html={toHTML(fixPortableText(hotel.description))}></div>
+            )}
+
+            <!-- Ubicación: datos calculados a partir de la dirección, no texto de relleno -->
+            <div class="prose prose-slate max-w-none">
+              <h2>Ubicación</h2>
+              <p>
+                {name} está en {locality ?? 'los alrededores de Xàtiva'}{hotel.address && <> ({hotel.address})</>}.
+                {inXativa && (
+                  <> Queda a {approxDistance(toCentre!)} de la Plaça del Mercat, en el centro histórico, y a {approxDistance(toStation!)} de la estación de tren de Xàtiva (distancias aproximadas en línea recta).</>
+                )}
+                {!inXativa && toCentre != null && (
+                  <> Está a {approxDistance(toCentre)} de Xàtiva en línea recta, así que conviene ir en coche o contar con esos kilómetros de más en la ruta.</>
+                )}
+              </p>
+
+              <h2>Si vienes con la bici</h2>
+              <p>
+                No hemos comprobado en persona los servicios de este alojamiento. Antes de reservar, pregunta
+                si tienen un sitio cerrado para guardar la bicicleta, si puedes desayunar temprano y si hay
+                dónde limpiarla después de la ruta: son los tres detalles que más cambian una escapada ciclista.
+              </p>
+
+              {nearbyRestaurants.length > 0 && (
+                <>
+                  <h2>Dónde comer cerca</h2>
+                  <ul>
+                    {nearbyRestaurants.map((r: any) => (
+                      <li>
+                        <a href={`/restaurantes/${r.slug.current}/`} class="text-primary-600 hover:text-primary-700 underline underline-offset-2">{displayName(r.title)}</a>
+                        {' '}· a {approxDistance(r.d)}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {nearbyHotels.length > 0 && (
+                <>
+                  <h2>Otros alojamientos cerca</h2>
+                  <ul>
+                    {nearbyHotels.map((h: any) => (
+                      <li>
+                        <a href={`/alojamiento/${h.slug.current}/`} class="text-primary-600 hover:text-primary-700 underline underline-offset-2">{displayName(h.title)}</a>
+                        {' '}· a {approxDistance(h.d)}{h.rating != null && <> · {h.rating.toFixed(1)}/5</>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {routes.length > 0 && (
+                <>
+                  <h2>Rutas desde Xàtiva</h2>
+                  <ul>
+                    {routes.map((r: any) => (
+                      <li>
+                        <a href={`/rutas/${r.slug}/`} class="text-primary-600 hover:text-primary-700 underline underline-offset-2">{r.title}</a>
+                        {r.distance && <> · {r.distance} km</>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <p>
+                Más ideas: <a href="/donde-dormir-en-xativa/" class="text-primary-600 hover:text-primary-700 underline underline-offset-2">guía de dónde dormir en Xàtiva por zonas</a> y
+                {' '}<a href="/restaurantes/" class="text-primary-600 hover:text-primary-700 underline underline-offset-2">dónde comer</a>.
+              </p>
             </div>
             
             {hotel.amenities && hotel.amenities.length > 0 && (
@@ -106,6 +259,17 @@ const amenityLabels: Record<string, string> = {
         
         <div>
           <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+            <StayDates class="hidden lg:grid mb-4" />
+            <BookingButton
+              label="Ver precios y opiniones de huéspedes"
+              class="hidden lg:block mb-6 pb-6 border-b border-slate-100"
+              hotelname={hotel.title}
+              address={hotel.address}
+              lat={coords?.lat}
+              lng={coords?.lng}
+              campaign={`alojamiento-${slug}-boton`}
+            />
+
             <h2 class="text-xl font-semibold mb-4">Información de contacto</h2>
             
             <div class="space-y-4">
@@ -136,7 +300,7 @@ const amenityLabels: Record<string, string> = {
                   <span class="text-xl">🌐</span>
                   <div>
                     <strong class="block text-slate-900 mb-1">Web:</strong>
-                    <a href={hotel.website} target="_blank" rel="noopener" class="text-primary-600 hover:text-primary-700">
+                    <a href={hotel.website} target="_blank" rel="noopener" data-track="hotel_website_click" data-track-label={slug} class="text-primary-600 hover:text-primary-700">
                       Visitar web
                     </a>
                   </div>
@@ -151,9 +315,10 @@ const amenityLabels: Record<string, string> = {
       <div class="mt-12">
         <Stay22Map
           variant="card"
-          lat={hotel.location?.lat}
-          lng={hotel.location?.lng}
-          address={!hotel.location ? hotel.address : undefined}
+          zoom={coords ? 15 : 13}
+          lat={coords?.lat}
+          lng={coords?.lng}
+          address={!coords ? hotel.address : undefined}
           campaign={`alojamiento-${slug}`}
           title="Consulta precios y disponibilidad"
           intro={`Compara ${hotel.title} con otros alojamientos de la zona y reserva en Booking, Airbnb y más desde un mismo mapa.`}
@@ -161,6 +326,46 @@ const amenityLabels: Record<string, string> = {
       </div>
     </div>
   </main>
+
+  <!-- Barra fija de reserva en móvil: aparece cuando el botón principal sale de pantalla
+       y nunca mientras el banner de cookies está visible (se taparían). -->
+  <div id="hotel-sticky" class="lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-300 bg-white/95 backdrop-blur border-t border-stone-200" aria-hidden="true">
+    <div class="px-4 py-3 flex items-center gap-3">
+      <p class="flex-1 min-w-0 text-sm font-semibold text-stone-900 truncate">{name}</p>
+      <a
+        href={stay22LinkUrl({ hotelname: hotel.title, address: hotel.address, lat: coords?.lat, lng: coords?.lng, campaign: `alojamiento-${slug}-sticky` })}
+        target="_blank"
+        rel="sponsored noopener"
+        data-track="affiliate_click"
+        data-track-label={`alojamiento-${slug}-sticky`}
+        tabindex="-1"
+        class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-stone-900 text-white text-sm font-semibold rounded-xl"
+      >
+        Ver precios
+      </a>
+    </div>
+  </div>
+  <script is:inline>
+    (function () {
+      var bar = document.getElementById('hotel-sticky');
+      var cta = document.getElementById('hotel-cta-inline');
+      var banner = document.getElementById('cookie-consent');
+      if (!bar || !cta || !('IntersectionObserver' in window)) return;
+      var ctaVisible = true;
+      function update() {
+        var show = !ctaVisible && (!banner || banner.classList.contains('hidden'));
+        bar.classList.toggle('translate-y-full', !show);
+        bar.setAttribute('aria-hidden', String(!show));
+        var link = bar.querySelector('a');
+        if (link) link.tabIndex = show ? 0 : -1;
+      }
+      new IntersectionObserver(function (entries) {
+        ctaVisible = entries[0].isIntersecting || entries[0].boundingClientRect.top > 0;
+        update();
+      }).observe(cta);
+      if (banner) new MutationObserver(update).observe(banner, { attributes: true, attributeFilter: ['class'] });
+    })();
+  </script>
 
   <Footer />
 </Layout>

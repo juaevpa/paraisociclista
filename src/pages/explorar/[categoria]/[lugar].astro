@@ -6,6 +6,8 @@ import Stay22Map from '@/components/Stay22Map.astro';
 import { sanityClient, urlFor } from '@/lib/sanity';
 import { fixPortableText } from '@/lib/fixPortableText';
 import { toHTML } from '@portabletext/to-html';
+import { plainText } from '@/lib/seo';
+import { stay22ActivitiesUrl } from '@/lib/stay22';
 
 export async function getStaticPaths() {
   const places = await sanityClient.fetch(`*[_type == "explorePlace"]{
@@ -40,7 +42,11 @@ const relatedPlaces = await sanityClient.fetch(
 );
 ---
 
-<Layout title={place.title} description={place.excerpt || undefined}>
+<Layout
+  title={`${place.title} (Xàtiva): historia y cómo visitarlo`}
+  description={place.excerpt || plainText(place.description, 160) || undefined}
+  image={place.mainImage ? urlFor(place.mainImage).width(1200).height(630).url() : undefined}
+>
   <Header />
 
   <main class="flex-1 bg-white">
@@ -59,9 +65,9 @@ const relatedPlaces = await sanityClient.fetch(
               <ol class="flex items-center gap-2 text-sm text-white/80 flex-wrap">
                 <li><a href="/" class="hover:text-white transition-colors">Inicio</a></li>
                 <li class="opacity-60">/</li>
-                <li><a href="/explorar" class="hover:text-white transition-colors">Explorar</a></li>
+                <li><a href="/explorar/" class="hover:text-white transition-colors">Explorar</a></li>
                 <li class="opacity-60">/</li>
-                <li><a href={`/explorar/${categoria}`} class="hover:text-white transition-colors">{place.category?.title || categoria}</a></li>
+                <li><a href={`/explorar/${categoria}/`} class="hover:text-white transition-colors">{place.category?.title || categoria}</a></li>
               </ol>
             </nav>
             {place.historicalPeriod && (
@@ -83,9 +89,9 @@ const relatedPlaces = await sanityClient.fetch(
             <ol class="flex items-center gap-2 text-sm text-white/80 flex-wrap">
               <li><a href="/" class="hover:text-white transition-colors">Inicio</a></li>
               <li class="opacity-60">/</li>
-              <li><a href="/explorar" class="hover:text-white transition-colors">Explorar</a></li>
+              <li><a href="/explorar/" class="hover:text-white transition-colors">Explorar</a></li>
               <li class="opacity-60">/</li>
-              <li><a href={`/explorar/${categoria}`} class="hover:text-white transition-colors">{place.category?.title || categoria}</a></li>
+              <li><a href={`/explorar/${categoria}/`} class="hover:text-white transition-colors">{place.category?.title || categoria}</a></li>
             </ol>
           </nav>
           <h1 class="text-4xl md:text-5xl font-black text-white leading-[1.1] drop-shadow-lg">
@@ -134,8 +140,8 @@ const relatedPlaces = await sanityClient.fetch(
         </article>
 
         <!-- Sidebar -->
-        <aside class="space-y-6">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sticky top-24">
+        <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
             <h3 class="text-lg font-bold text-slate-900 mb-6">Información</h3>
 
             <div class="space-y-5">
@@ -170,7 +176,7 @@ const relatedPlaces = await sanityClient.fetch(
                   </div>
                   <div>
                     <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Categoría</p>
-                    <a href={`/explorar/${place.category.slug?.current || categoria}`} class="text-sm text-emerald-700 hover:text-emerald-900 font-semibold">
+                    <a href={`/explorar/${place.category.slug?.current || categoria}/`} class="text-sm text-emerald-700 hover:text-emerald-900 font-semibold">
                       {place.category.title}
                     </a>
                   </div>
@@ -191,6 +197,27 @@ const relatedPlaces = await sanityClient.fetch(
                 </a>
               </>
             )}
+          </div>
+
+          <!-- Actividades y visitas guiadas (afiliación GetYourGuide vía Stay22) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900">Visitas guiadas y actividades</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              Tours, excursiones y entradas en Xàtiva y alrededores, con reserva online.
+            </p>
+            <a
+              href={stay22ActivitiesUrl({ campaign: `lugar-${place.slug?.current ?? lugar}-actividades` })}
+              target="_blank"
+              rel="sponsored noopener"
+              data-track="affiliate_click"
+              data-track-label={`lugar-${place.slug?.current ?? lugar}-actividades`}
+              class="mt-4 flex items-center justify-center gap-2 w-full px-4 py-3 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-700 transition-colors text-sm"
+            >
+              Ver actividades en GetYourGuide
+            </a>
+            <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+              Enlace de afiliado: si reservas, podemos recibir una comisión sin coste para ti.
+            </p>
           </div>
         </aside>
       </div>
@@ -215,7 +242,7 @@ const relatedPlaces = await sanityClient.fetch(
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             {relatedPlaces.map((rp: any) => (
               <a
-                href={`/explorar/${categoria}/${rp.slug.current}`}
+                href={`/explorar/${categoria}/${rp.slug.current}/`}
                 class="group bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all"
               >
                 <div class="aspect-video overflow-hidden bg-slate-100">

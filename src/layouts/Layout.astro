@@ -1,24 +1,84 @@
 ---
+import '@/styles/tailwind.css';
 import CookieConsent from '@/components/CookieConsent.astro';
 
 interface Props {
   title: string;
   description?: string;
+  /** Imagen para compartir (URL absoluta o ruta local). */
+  image?: string;
+  /** Tipo Open Graph. */
+  type?: 'website' | 'article';
+  /** No indexar (buscador interno, etc.). */
+  noindex?: boolean;
+  /** Idioma de la página. */
+  lang?: 'es' | 'en';
+  /** Datos estructurados schema.org (objeto o lista de objetos). */
+  jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
-const { title, description = 'Descubre las mejores rutas ciclistas en Xàtiva y sus alrededores. Explora la historia, gastronomía y naturaleza de nuestra región.' } = Astro.props;
+const SITE_NAME = 'Paraíso Ciclista';
+const DEFAULT_IMAGE = '/images/og-default.jpg';
+
+const {
+  title,
+  description = 'Descubre las mejores rutas ciclistas en Xàtiva y sus alrededores. Explora la historia, gastronomía y naturaleza de nuestra región.',
+  image,
+  type = 'website',
+  noindex = false,
+  lang = 'es',
+  jsonLd,
+} = Astro.props;
+
+// Evita "X · Paraíso Ciclista | Paraíso Ciclista" cuando la página ya incluye la marca.
+const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+const site = Astro.site ?? new URL('https://paraisociclista.com');
+// Canonical sin query string (los filtros de /rutas no generan duplicados).
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(image || DEFAULT_IMAGE, site).href;
+const metaDescription = description.length > 160 ? `${description.slice(0, 157).trimEnd()}…` : description;
+
+const siteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: site.href,
+  inLanguage: 'es',
+};
+const ldBlocks = [siteLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+// "<" escapado para que ningún texto del CMS pueda cerrar la etiqueta <script>.
+const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content={description}>
+  <meta name="description" content={metaDescription}>
+  <link rel="canonical" href={canonical}>
+  {noindex && <meta name="robots" content="noindex, follow">}
+
+  <!-- Open Graph / Twitter: vista previa al compartir en WhatsApp, redes, etc. -->
+  <meta property="og:site_name" content={SITE_NAME}>
+  <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'es_ES'}>
+  <meta property="og:type" content={type}>
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={metaDescription}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={ogImage}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={fullTitle}>
+  <meta name="twitter:description" content={metaDescription}>
+  <meta name="twitter:image" content={ogImage}>
+
+  {ldBlocks.map((block) => (
+    <script type="application/ld+json" set:html={ldJson(block)} />
+  ))}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <title>{title} | Paraíso Ciclista</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+  <title>{fullTitle}</title>
 
   <!-- Google Analytics 4 con Consent Mode v2 (RGPD / LSSI-CE) -->
   <!-- Todo denegado por defecto: GA NO instala cookies ni rastrea hasta que -->
@@ -57,6 +117,30 @@ const { title, description = 'Descubre las mejores rutas ciclistas en Xàtiva y 
 <body class="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900 antialiased">
   <slot />
   <CookieConsent />
+
+  <!-- Medición de ingresos: cada clic en un enlace de afiliado, web externa, -->
+  <!-- teléfono o descarga de GPX se envía a GA4 como evento (solo se registra -->
+  <!-- si el usuario aceptó cookies; Consent Mode lo gestiona). -->
+  <!-- Para etiquetar un enlace: data-track="evento" data-track-label="detalle". -->
+  <script is:inline>
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || typeof window.gtag !== 'function') return;
+      var href = a.getAttribute('href') || '';
+      var name = a.getAttribute('data-track');
+      if (!name) {
+        if (href.indexOf('tel:') === 0) name = 'phone_click';
+        else if (/^https?:\/\//.test(href) && a.host !== location.host) name = 'outbound_click';
+      }
+      if (!name) return;
+      window.gtag('event', name, {
+        link_url: href,
+        link_label: a.getAttribute('data-track-label') || (a.textContent || '').trim().slice(0, 80),
+        page_path: location.pathname,
+        transport_type: 'beacon',
+      });
+    });
+  </script>
 </body>
 </html>
 

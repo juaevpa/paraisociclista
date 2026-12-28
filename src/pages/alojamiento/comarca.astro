@@ -1,0 +1,100 @@
+---
+// Alojamiento fuera del casco de Xàtiva (más de 2,5 km de la Plaça del Mercat o
+// en otra localidad), agrupado por localidad y ordenado por cercanía.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import HotelRows from '@/components/guides/HotelRows.astro';
+import { loadHotels, breadcrumbLd, itemListLd, type GuideHotel } from '@/lib/guides';
+
+const all = await loadHotels();
+// Fuera los mal valorados (<3,5): no ayudan a nadie a elegir.
+const outside = all.filter((h) => (!h.inTown || (h.locality != null && h.locality !== 'Xàtiva')) && (h.rating == null || h.rating >= 3.5));
+
+// Grupos por localidad; los sin localidad identificable van al final.
+const groupsMap = new Map<string, { locality: string; slug?: string; hotels: GuideHotel[] }>();
+for (const h of outside) {
+  const key = h.locality ?? 'Otras ubicaciones';
+  const g = groupsMap.get(key) ?? { locality: key, slug: h.localitySlug, hotels: [] };
+  g.hotels.push(h);
+  groupsMap.set(key, g);
+}
+const minDist = (g: { hotels: GuideHotel[] }) => Math.min(...g.hotels.map((h) => h.toCentre ?? Infinity));
+const groups = [...groupsMap.values()]
+  .map((g) => ({ ...g, hotels: g.hotels.sort((a, b) => (a.toCentre ?? Infinity) - (b.toCentre ?? Infinity)) }))
+  .sort((a, b) => minDist(a) - minDist(b));
+
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Alojamiento', url: '/alojamiento/' },
+  { name: 'Cerca de Xàtiva', url: '/alojamiento/comarca/' },
+];
+const jsonLd = [
+  itemListLd('Alojamiento cerca de Xàtiva', groups.flatMap((g) => g.hotels).map((h) => ({ name: h.name, url: h.url }))),
+  breadcrumbLd(crumbs),
+];
+---
+
+<Layout
+  title="Casas rurales y alojamiento cerca de Xàtiva (La Costera y alrededores)"
+  description="Casas rurales, hoteles y apartamentos en pueblos cerca de Xàtiva (Anna, Antella, Novelé, Alberique…), agrupados por localidad y con su distancia a la ciudad."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <main class="flex-1 bg-white">
+    <Breadcrumbs items={crumbs} />
+    <GuideHero
+      eyebrow="Alojamiento · La Costera y alrededores"
+      title="Alojamiento rural"
+      emphasis="cerca de Xàtiva"
+      intro={`${outside.length} alojamientos fuera del casco urbano, en la comarca y los valles vecinos. Útiles si vienes en coche y buscas campo y tranquilidad.`}
+    />
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {groups.map((g, gi) => (
+        <section class="py-14 md:py-16 border-b border-stone-200">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4">
+              <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">
+                {String(gi + 1).padStart(2, '0')} · {g.hotels.length} {g.hotels.length === 1 ? 'alojamiento' : 'alojamientos'}
+              </p>
+              <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">{g.locality}</h2>
+              {g.hotels.length >= 2 && g.slug && g.slug !== 'xativa' && (
+                <a href={`/alojamiento/en/${g.slug}/`} class="mt-4 inline-block text-sm font-semibold text-stone-900 underline underline-offset-4">
+                  Alojamiento en {g.locality}
+                </a>
+              )}
+            </div>
+            <div class="lg:col-span-8">
+              <HotelRows hotels={g.hotels} campaign="alojamiento-comarca" detail="xativa" />
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section class="bg-stone-50 border-b border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <h2 class="font-serif text-3xl font-light text-stone-900 leading-tight tracking-tight">¿Prefieres dormir en la ciudad?</h2>
+          <p class="mt-3 text-stone-600 leading-relaxed">En el centro de Xàtiva tienes a pie los monumentos, los restaurantes y la estación de tren.</p>
+        </div>
+        <a href="/donde-dormir-en-xativa/" class="shrink-0 inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+          Dónde dormir en Xàtiva
+        </a>
+      </div>
+    </section>
+
+    <Stay22Map
+      variant="editorial"
+      campaign="alojamiento-comarca-mapa"
+      title="Alojamiento en la comarca en el mapa"
+      intro="Mueve el mapa hacia los pueblos que te interesen y compara precios para tus fechas."
+      height={540}
+    />
+  </main>
+  <Footer />
+</Layout>

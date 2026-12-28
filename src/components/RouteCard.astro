@@ -1,5 +1,6 @@
 ---
 import { urlFor } from '@/lib/sanity';
+import { difficultyTone, plausibleDuration } from '@/lib/seo';
 
 interface Props {
   route: any;
@@ -22,15 +23,18 @@ const colorDot: Record<string, string> = {
   red: 'bg-red-500',
 };
 
+const tone = route.difficulty && typeof route.difficulty === 'object' ? difficultyTone(route.difficulty) : null;
 const diff = route.difficulty && typeof route.difficulty === 'object' ? {
   label: route.difficulty.title || 'Ruta',
-  accent: colorAccent[route.difficulty.color] || 'text-slate-700',
-  dot: colorDot[route.difficulty.color] || 'bg-slate-400',
+  accent: (tone && colorAccent[tone]) || 'text-slate-700',
+  dot: (tone && colorDot[tone]) || 'bg-slate-400',
 } : null;
+// Las duraciones importadas a veces son imposibles (50 km/h de media): se ocultan.
+const duration = plausibleDuration(route.distance, route.duration);
 
 const routeType = route.routeType && typeof route.routeType === 'object' ? route.routeType.title : null;
 const indexLabel = typeof index === 'number' ? String(index + 1).padStart(2, '0') : null;
-const href = `/rutas/${route.slug.current}`;
+const href = `/rutas/${route.slug.current}/`;
 ---
 
 <article class="group relative h-full">
@@ -84,7 +88,7 @@ const href = `/rutas/${route.slug.current}`;
           {route.distance !== undefined && (
             <div>
               <div class="font-serif text-2xl md:text-[28px] font-semibold text-stone-900 leading-none">
-                {route.distance}
+                {route.distance?.toLocaleString('es-ES')}
                 <span class="text-sm font-sans font-medium text-stone-500 ml-0.5">km</span>
               </div>
               <div class="mt-1 text-[10px] uppercase tracking-[0.15em] text-stone-500">Distancia</div>
@@ -93,17 +97,17 @@ const href = `/rutas/${route.slug.current}`;
           {route.elevation && (
             <div>
               <div class="font-serif text-2xl md:text-[28px] font-semibold text-stone-900 leading-none">
-                {route.elevation >= 1000 ? `${(route.elevation / 1000).toFixed(1)}k` : route.elevation}
+                {route.elevation.toLocaleString('es-ES', { useGrouping: 'always' })}
                 <span class="text-sm font-sans font-medium text-stone-500 ml-0.5">m</span>
               </div>
               <div class="mt-1 text-[10px] uppercase tracking-[0.15em] text-stone-500">Desnivel</div>
             </div>
           )}
-          {route.duration && (
+          {duration && (
             <div>
               <div class="font-serif text-2xl md:text-[28px] font-semibold text-stone-900 leading-none">
-                {route.duration.split(':')[0]}
-                <span class="text-sm font-sans font-medium text-stone-500 ml-0.5">h</span>
+                {Number(route.duration.split(':')[0])}
+                <span class="text-sm font-sans font-medium text-stone-500 ml-0.5">h{/:(?!00)\d{2}$/.test(route.duration) && ` ${route.duration.split(':')[1]}`}</span>
               </div>
               <div class="mt-1 text-[10px] uppercase tracking-[0.15em] text-stone-500">Duración</div>
             </div>
@@ -123,9 +127,7 @@ const href = `/rutas/${route.slug.current}`;
             </span>
           )}
         </div>
-        <span class="text-stone-900 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true">
-          →
-        </span>
+
       </div>
     </div>
   </a>

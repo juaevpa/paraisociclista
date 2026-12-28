@@ -17,7 +17,7 @@ const { restaurant } = Astro.props;
 ---
 
 <article class="group bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300">
-  <a href={`/restaurantes/${restaurant.slug.current}`} class="block aspect-video overflow-hidden bg-slate-100">
+  <a href={`/restaurantes/${restaurant.slug.current}/`} class="block aspect-video overflow-hidden bg-slate-100">
     {restaurant.mainImage ? (
       <img 
         src={urlFor(restaurant.mainImage).width(600).height(338).url()} 
@@ -33,7 +33,7 @@ const { restaurant } = Astro.props;
   </a>
   
   <div class="p-5">
-    <a href={`/restaurantes/${restaurant.slug.current}`}>
+    <a href={`/restaurantes/${restaurant.slug.current}/`}>
       <h3 class="text-lg font-semibold text-slate-900 group-hover:text-primary-600 transition-colors line-clamp-2">
         {restaurant.title}
       </h3>

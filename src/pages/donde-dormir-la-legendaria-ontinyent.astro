@@ -1,0 +1,48 @@
+---
+import TextGuide from '@/components/guides/TextGuide.astro';
+
+const faqs = [
+  { q: '¿A qué distancia está Xàtiva de la salida de La Legendaria?', a: 'A unos 27 km: la salida es en Ontinyent. Tendrás que ir en coche por la mañana, porque la línea de tren Xàtiva-Alcoi, la que pasa por Ontinyent, está cerrada por obras hasta septiembre de 2027, según la previsión de Adif.' },
+  { q: '¿Es lo mismo que la Legendaria Bike Race?', a: 'No. La Bike Race es de gravel y BTT, el 13 de marzo de 2027 en Aielo de Malferit. La Gran Fondo, de carretera, es el 17 de abril en Ontinyent.' },
+];
+---
+
+<TextGuide
+  title="Dónde dormir para La Legendaria Gran Fondo 2027 (Ontinyent)"
+  description="La Legendaria Gran Fondo es el 17 de abril de 2027 en Ontinyent. Distancias de la prueba y opciones para dormir en Xàtiva, a unos 27 km de la salida."
+  crumbs={[{ name: 'Inicio', url: '/' }, { name: 'Dónde dormir', url: '/donde-dormir-en-xativa/' }, { name: 'La Legendaria 2027', url: '/donde-dormir-la-legendaria-ontinyent/' }]}
+  eyebrow="Guía · Abril de 2027"
+  h1="Dónde dormir para"
+  emphasis="La Legendaria 2027"
+  intro="La gran fondo sale de Ontinyent el sábado 17 de abril. Xàtiva queda a unos 27 km y es una buena base si quieres sumar visita."
+  campaign="legendaria"
+  checked="28 de diciembre de 2026"
+  faqs={faqs}
+  sources={[
+    { label: 'La Legendaria: web oficial', url: 'https://www.legendariagranfondo.com/es' },
+    { label: 'La Legendaria: alojamientos recomendados', url: 'https://www.legendariagranfondo.com/en/alojamientos' },
+    { label: 'Alicante Plaza: obras de la línea Alcoi-Xàtiva', url: 'https://alicanteplaza.es/alicanteplaza/alcoy-el-comtat/las-obras-del-tren-alcoy-xativa-se-alargan-nueve-meses-se-preve-su-finalizacion-en-septiembre-de-2027' },
+  ]}
+>
+  <h2>La prueba, en corto</h2>
+  <ul>
+    <li><strong>Fecha:</strong> sábado 17 de abril de 2027, segunda edición.</li>
+    <li><strong>Salida:</strong> Ontinyent.</li>
+    <li><strong>Recorridos:</strong> tres, de 123,6 a 180,6 km. El largo suma 2.632 m de desnivel y cinco puertos.</li>
+  </ul>
+  <p>Esta página no es de la organización. Confirma fechas, recorridos e inscripción en su web.</p>
+
+  <h2>¿Ontinyent o Xàtiva?</h2>
+  <p>Si solo vas a correr, lo más cómodo es dormir en Ontinyent, al lado de la salida. Xàtiva compensa si no encuentras sitio, si vienes en tren desde València el día antes y tienes quien te lleve por la mañana, o si vas a pasar el fin de semana y quieres ver el castillo.</p>
+
+  <h2>Hotel con tarifa para participantes</h2>
+  <p><a href="/alojamiento/hotel-vernisa-xativa-2/">Hotel Vernisa</a>, en el centro de Xàtiva, está en la lista de alojamientos de la organización. Tiene guardabicicletas y estas tarifas para la prueba, con IVA:</p>
+  <ul>
+    <li>Individual, 75 €. Doble, 85 €. Triple, 105 €.</li>
+    <li>Desayuno, 7,50 € por persona. Plaza de garaje, 17 €.</li>
+  </ul>
+  <p>Esa tarifa se pide directamente al hotel: tienes el contacto en la <a href="https://www.legendariagranfondo.com/en/alojamientos" target="_blank" rel="noopener">lista de la organización</a>. Pregunta a qué hora abre el desayuno el día de la salida.</p>
+
+  <h2>Si te quedas más días</h2>
+  <p>Puedes rodar el viernes por los <a href="/rutas/puertos-cerca-de-xativa/">puertos cerca de Xàtiva</a> y dejar el domingo para <a href="/que-ver-en-xativa/">ver la ciudad</a>.</p>
+</TextGuide>

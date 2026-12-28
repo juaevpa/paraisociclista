@@ -1,0 +1,155 @@
+---
+// Guía "Qué ver en Xàtiva": índice de las fichas de explorar por categoría,
+// con la gastronomía aparte y alojamiento cercano al castillo.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Stay22Map from '@/components/Stay22Map.astro';
+import Breadcrumbs from '@/components/guides/Breadcrumbs.astro';
+import GuideHero from '@/components/guides/GuideHero.astro';
+import HotelRows from '@/components/guides/HotelRows.astro';
+import { urlFor } from '@/lib/sanity';
+import { getPlaceImageOverride } from '@/lib/placeImages';
+import { loadPlaces, loadHotels, nearestHotels, breadcrumbLd, itemListLd, CASTLE_POINT } from '@/lib/guides';
+
+const places = await loadPlaces();
+const hotels = await loadHotels();
+
+const SECTIONS = [
+  { id: 'historia', title: 'Historia', lead: 'El castillo, la Colegiata y los edificios que cuentan el pasado de Xàtiva, de la ciudad andalusí a los Borja.' },
+  { id: 'cultura', title: 'Cultura', lead: 'Museos, fiestas y tradiciones que siguen vivas en el casco antiguo.' },
+  { id: 'naturaleza', title: 'Naturaleza', lead: 'Sierras, jardines y fuentes: los rincones al aire libre de la ciudad.' },
+]
+  .map((s) => ({ ...s, places: places.filter((p) => p.category === s.id) }))
+  .filter((s) => s.places.length > 0);
+
+const food = places.filter((p) => p.category === 'gastronomia');
+const nearCastle = nearestHotels(hotels, 'toCastle', 4);
+
+function imageFor(p: any): string | null {
+  const override = getPlaceImageOverride(p.slug);
+  if (override !== undefined) return override;
+  return p.mainImage ? urlFor(p.mainImage).width(800).height(560).fit('crop').url() : null;
+}
+
+const crumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Qué ver en Xàtiva', url: '/que-ver-en-xativa/' },
+];
+const listed = [...SECTIONS.flatMap((s) => s.places), ...food];
+const jsonLd = [
+  itemListLd('Qué ver en Xàtiva', listed.map((p) => ({ name: p.title, url: p.url }))),
+  breadcrumbLd(crumbs),
+];
+---
+
+<Layout
+  title="Qué ver en Xàtiva: castillo, Colegiata, museos y rincones imprescindibles"
+  description="Qué ver en Xàtiva: el castillo, la Colegiata, el Almodí, museos, fiestas y rincones naturales, además de los platos típicos y dónde dormir cerca del centro."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <main class="flex-1 bg-white">
+    <Breadcrumbs items={crumbs} />
+    <GuideHero
+      eyebrow="Guía · Visitar"
+      title="Qué ver en"
+      emphasis="Xàtiva"
+      intro="Monumentos, museos, fiestas y naturaleza de la ciudad, con enlace a la ficha de cada lugar. Ideal para completar un día de bici."
+    >
+      <nav class="mt-6 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold">
+        {SECTIONS.map((s) => <a href={`#${s.id}`} class="px-3 py-2 border border-stone-300 text-stone-700 hover:border-stone-900">{s.title}</a>)}
+        {food.length > 0 && <a href="#que-comer" class="px-3 py-2 border border-stone-300 text-stone-700 hover:border-stone-900">Qué comer</a>}
+        <a href="#donde-dormir" class="px-3 py-2 border border-stone-300 text-stone-700 hover:border-stone-900">Dónde dormir</a>
+      </nav>
+    </GuideHero>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {SECTIONS.map((s, si) => (
+        <section id={s.id} class="py-16 md:py-20 border-b border-stone-200 scroll-mt-16">
+          <div class="max-w-2xl mb-10">
+            <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">
+              {String(si + 1).padStart(2, '0')} · {s.places.length} {s.places.length === 1 ? 'lugar' : 'lugares'}
+            </p>
+            <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">{s.title}</h2>
+            <p class="mt-4 text-stone-600 leading-relaxed">{s.lead}</p>
+          </div>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+            {s.places.map((p) => {
+              const img = imageFor(p);
+              return (
+                <li>
+                  <a href={p.url} class="group block">
+                    <div class="aspect-[10/7] bg-stone-100 overflow-hidden">
+                      {img && <img src={img} alt={p.title} loading="lazy" width="800" height="560" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />}
+                    </div>
+                    <h3 class="mt-4 font-serif text-2xl font-light text-stone-900 leading-tight group-hover:text-stone-600 transition-colors">{p.title}</h3>
+                  </a>
+                  {p.excerpt && <p class="mt-2 text-sm text-stone-600 leading-relaxed">{p.excerpt}</p>}
+                  <a href={p.url} class="mt-3 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold text-stone-900 hover:text-stone-600">
+                    Ver ficha
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+
+      {food.length > 0 && (
+        <section id="que-comer" class="py-16 md:py-20 border-b border-stone-200 scroll-mt-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4">
+              <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Gastronomía</p>
+              <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Qué comer en Xàtiva</h2>
+              <p class="mt-4 text-stone-600 leading-relaxed">Los platos y dulces que identifican la cocina de la ciudad.</p>
+              <a href="/donde-comer-en-xativa/" class="mt-6 inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+                Dónde comer
+              </a>
+            </div>
+            <ul class="lg:col-span-8 divide-y divide-stone-200 border-y border-stone-200">
+              {food.map((p) => (
+                <li class="py-5">
+                  <a href={p.url} class="font-serif text-xl md:text-2xl font-light text-stone-900 hover:text-stone-600 transition-colors">{p.title}</a>
+                  {p.excerpt && <p class="mt-1 text-sm text-stone-600 leading-relaxed">{p.excerpt}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section id="donde-dormir" class="py-16 md:py-20 scroll-mt-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-4">
+            <p class="text-[11px] uppercase tracking-[0.3em] font-semibold text-stone-500 mb-3">Alojamiento</p>
+            <h2 class="font-serif text-3xl md:text-4xl font-light text-stone-900 leading-tight tracking-tight">Dónde dormir para visitar Xàtiva</h2>
+            <p class="mt-4 text-stone-600 leading-relaxed">
+              Los alojamientos con valoración de 4 o más más cercanos al castillo. Para ver todas las zonas, consulta la guía completa.
+            </p>
+            <div class="mt-6 flex flex-col items-start gap-3">
+              <a href="/donde-dormir-en-xativa/" class="inline-flex items-center gap-2 px-5 py-3 bg-stone-900 text-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-stone-700 transition-colors">
+                Guía de dónde dormir
+              </a>
+              <a href="/alojamiento/cerca-del-castillo-de-xativa/" class="text-sm font-semibold text-stone-900 underline underline-offset-4">Dormir cerca del castillo</a>
+            </div>
+          </div>
+          <div class="lg:col-span-8">
+            <HotelRows hotels={nearCastle} campaign="que-ver" detail="castle" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <Stay22Map
+      variant="editorial"
+      lat={CASTLE_POINT.lat}
+      lng={CASTLE_POINT.lng}
+      campaign="que-ver-mapa"
+      title="Alojamiento cerca de los monumentos"
+      intro="Compara precios y disponibilidad en el centro de Xàtiva para tus fechas."
+      height={500}
+    />
+  </main>
+  <Footer />
+</Layout>
